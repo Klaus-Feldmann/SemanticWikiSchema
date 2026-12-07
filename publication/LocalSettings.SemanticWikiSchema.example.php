@@ -5,6 +5,8 @@ $wgUseParsoidLinksUpdate = false;
 wfLoadExtension( 'SemanticWikiSchema' );
 wfLoadExtension( 'SchemaBaseBridge', "$IP/extensions/SemanticWikiSchema/SchemaBaseBridge/extension.json" );
 $wgSWSAutoRenderMainSubject = false;
+// Optional fallback name for unnamed main entities.
+// $wgSWSMainSubjectLabelUseUnprefixedTitle = true;
 // Source mode defaults to store; PrefixSearch defaults to enabled with all namespaces.
 // $wgSWSSourceDataMode = 'cache';
 // $wgSWSPrefixSearchNamespaces = [ NS_MAIN, NS_CATEGORY, NS_TEMPLATE ];

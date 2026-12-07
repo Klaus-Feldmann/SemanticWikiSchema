@@ -9,6 +9,7 @@ use MediaWiki\Parser\ParserOutputLinkTypes;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Title\Title;
 use AEWI\SWS\EntryPoints\Content\SchemaContent;
+use AEWI\SWS\EntryPoints\Jobs\WikidataRegistrationRefreshJob;
 use AEWI\SWS\SWSExtension;
 use AEWI\SWS\Persistence\MediaWiki\Subject\SubjectSlotReader;
 use Wikimedia\Rdbms\IDBAccessObject;
@@ -181,20 +182,22 @@ final class InternalPageProcessor {
         } );
     }
 
-    public function refresh( Title $title, ?Title $movedFrom = null, bool $refreshSources = false, bool $strictProjection = false ): bool {
+    public function refresh( Title $title, ?Title $movedFrom = null, bool $refreshSources = false, bool $strictProjection = false,
+        bool $wikidataFollowUp = false ): bool {
         if ( !$title->exists( IDBAccessObject::READ_LATEST ) ) { return true; }
         if ( self::isRefreshing( $title ) ) {
             throw new ProcessingIncomplete( 'SemanticWikiSchema: recursive refresh of the same page refused.' );
         }
         self::$refreshing[] = $title;
         try {
-            return $this->refreshPage( $title, $movedFrom, $refreshSources, $strictProjection );
+            return $this->refreshPage( $title, $movedFrom, $refreshSources, $strictProjection, $wikidataFollowUp );
         } finally {
             array_pop( self::$refreshing );
         }
     }
 
-    private function refreshPage( Title $title, ?Title $movedFrom, bool $refreshSources, bool $strictProjection ): bool {
+    private function refreshPage( Title $title, ?Title $movedFrom, bool $refreshSources, bool $strictProjection,
+        bool $wikidataFollowUp ): bool {
         ProcessingState::record( $title, 'pending', $title->getLatestRevID() );
         $retryAvailable = true;
         try {
@@ -229,12 +232,16 @@ final class InternalPageProcessor {
         if ($strictProjection && !in_array($outcome,[\AEWI\SWS\Application\PageRefreshOutcome::Refreshed,\AEWI\SWS\Application\PageRefreshOutcome::Unpublished],true)) {
             throw new ProcessingIncomplete('Current data projection was not completed');
         }
+        if ( !$wikidataFollowUp && !$strictProjection &&
+            !\AEWI\SWS\Application\IdentityMigration\MigrationWriteScope::active() ) {
+            WikidataRegistrationRefreshJob::queueIfPending( $result );
+        }
         // Schema-only category changes also invalidate the ordinary view parse.
         $title->invalidateCache();
         if ( !MediaWikiServices::getInstance()->hasService( 'SMW.ParserDataFactory' ) ) {
             ProcessingState::record( $title, 'complete', $result->revision->getId(), $result->stamp, 'secondary-data-updates' );
         }
-        return true;
+        return !$wikidataFollowUp || WikidataRegistrationRefreshJob::pendingTitles( $result->output ) === [];
     }
 
     /** One retry shared by both preparation stages. Never repeat a source or projection write. */

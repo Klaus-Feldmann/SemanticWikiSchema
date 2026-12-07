@@ -1,4 +1,4 @@
-# Install SWS 0.7.0.3
+# Install SWS 0.7.0.4
 
 
 For the operator adding SWS to a configured MediaWiki for the first time. [Deutsch](de/README.md).

@@ -1,7 +1,7 @@
 {
   "name": "SemanticWikiSchema",
   "bridgeVersion": "0.21.1",
-  "prepared": "2026-11-26",
+  "prepared": "2026-12-07",
   "upstreamBase": {
     "repository": "ProfessionalWiki/NeoWiki",
     "commit": "92cf0e347d40899647cdbb1312c4f0dc09768ae3",
@@ -9,7 +9,7 @@
   },
   "extensionName": "SemanticWikiSchema",
   "composerPackage": "aufeinwort/semantic-wikischema",
-  "minimumMediaWiki": "1.47.0-wmf.24",
+  "minimumMediaWiki": "1.47.0",
   "contact": "info@aufeinwort.info",
   "sourceDataModeDefault": "store",
   "sourceDataModeOptions": [
@@ -32,15 +32,15 @@
       "Subjekt"
     ]
   },
-  "extensionVersion": "0.7.0.3",
-  "developmentBuild": "0.7.0.3",
-  "developmentStage": "release-candidate",
-  "baseVersion": "0.7.0.2",
-  "releaseStatus": "public beta",
+  "extensionVersion": "0.8.0",
+  "developmentBuild": "0.8.0",
+  "developmentStage": "release",
+  "baseVersion": "0.8.0-beta17",
+  "releaseStatus": "stable",
   "publicationAllowed": true,
-  "runtimeLiveInstallVerified": false,
+  "runtimeLiveInstallVerified": true,
   "existingDataMigrationRequired": false,
-  "runtimeVerification": "Based on the published 0.7.0.2 release with the page refresh retry fix",
+  "runtimeVerification": "MediaWiki 1.47.0 with Parsoid on AufEinWort. Orders 107 and 108 verify Wikidata registration and its automatic persistence on the original revision.",
   "fieldIdentity": {
     "scope": "schema + exact field key, for every valid spelling",
     "automaticNumbering": false,
@@ -63,7 +63,7 @@
     ],
     "automaticFieldNumbering": false
   },
-  "version": "0.7.0.3",
+  "version": "0.8.0",
   "derivedDataRebuildRequired": false,
   "phpNamespace": "AEWI\\SWS",
   "namespaceRenameRequiresDataMigration": false,

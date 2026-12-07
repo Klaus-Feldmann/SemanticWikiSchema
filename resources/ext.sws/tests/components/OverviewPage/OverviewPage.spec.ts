@@ -31,7 +31,7 @@ const SubjectCreatorDialogStub = {
 };
 
 // The pages the map holds whatever the reader may do. The permission-dependent ones are appended.
-const ALWAYS_MAPPED = [ '/wiki/Special:Entities', '/wiki/Special:Schemas', '/wiki/Special:Mappings', '/wiki/Special:Layouts' ];
+const ALWAYS_MAPPED = [ '/wiki/Special:Entities', '/wiki/Special:Schemas', '/wiki/Special:SWSClassification', '/wiki/Special:Layouts', '/wiki/Special:Mappings' ];
 
 let pinia: ReturnType<typeof createPinia>;
 
@@ -39,11 +39,12 @@ interface OverviewProps {
 	canManageGraphStores: boolean;
 	canEditConfiguration: boolean;
 	wikiHasSubjects: boolean;
+	graphExplorerUrl: string;
 }
 
 function mountPage( offered: Partial<OverviewProps> = {} ): VueWrapper {
 	return mount( OverviewPage, {
-		props: { canManageGraphStores: false, canEditConfiguration: false, wikiHasSubjects: true, ...offered },
+		props: { canManageGraphStores: false, canEditConfiguration: false, wikiHasSubjects: true, graphExplorerUrl: '', ...offered },
 		global: {
 			plugins: [ pinia ],
 			mocks: { $i18n: createI18nMock() },
@@ -74,7 +75,7 @@ function mappedPages( wrapper: VueWrapper ): ( string | undefined )[] {
 	return wrapper.findAllComponents( CdxCard ).map( ( card ) => card.attributes( 'href' ) );
 }
 
-function findCard( wrapper: VueWrapper, href: string ): VueWrapper | undefined {
+function findCard( wrapper: VueWrapper, href: string ) {
 	return wrapper.findAllComponents( CdxCard ).find( ( card ) => card.attributes( 'href' ) === href );
 }
 
@@ -153,6 +154,27 @@ describe( 'OverviewPage', () => {
 		await flushPromises();
 
 		expect( mappedPages( wrapper ) ).toEqual( [ ...ALWAYS_MAPPED, '/wiki/MediaWiki:SWS' ] );
+	} );
+
+	it( 'offers the graph explorer at the configured address without admin permissions', async () => {
+		const url = 'https://example.test/graph-explorer/envendpoint.html';
+		grantedRight = false;
+		const wrapper = mountPage( { graphExplorerUrl: url } );
+		await flushPromises();
+
+		expect( mappedPages( wrapper ) ).toEqual( [ ...ALWAYS_MAPPED, url ] );
+		expect( findCard( wrapper, url )!.text() ).toContain( 'sws-graph-explorer-title' );
+	} );
+
+	it( 'uses the entity list icon in reverse for the classification card', async () => {
+		const wrapper = mountPage();
+		await flushPromises();
+
+		const entities = findCard( wrapper, '/wiki/Special:Entities' )!;
+		const classification = findCard( wrapper, '/wiki/Special:SWSClassification' )!;
+		expect( classification.props( 'icon' ) ).toEqual( entities.props( 'icon' ) );
+		expect( classification.classes() ).toContain( 'ext-sws-overview__mirrored-icon' );
+		expect( entities.classes() ).not.toContain( 'ext-sws-overview__mirrored-icon' );
 	} );
 
 	it( 'offers a card that leads to the schemas', async () => {

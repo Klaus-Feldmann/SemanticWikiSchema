@@ -14,6 +14,8 @@ readonly class SubjectSummaries {
 	public function __construct(
 		public array $summaries,
 		public ?SubjectSummaryCursor $nextCursor,
+		/** @var array<string, SubjectSummaryCursor> */
+		public array $checkpoints = [],
 	) {
 	}
 

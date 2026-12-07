@@ -21,6 +21,7 @@ use MediaWiki\Rest\Response;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Session\CsrfTokenSet;
 use MediaWiki\Title\Title;
+use AEWI\SWS\Domain\Subject\SubjectDisplayName;
 use MediaWiki\User\UserIdentityValue;
 use MessageLocalizer;
 use Opis\JsonSchema\Validator;
@@ -268,6 +269,7 @@ class SWSExtension {
 	public const int NS_LAYOUT = 7476;
 	public const int NS_MAPPING = 7478;
 	public const int NS_SUBJECT = 7480;
+	public const int NS_FIELD = 7482;
 
 	/**
 	 * The page in the MediaWiki namespace holding the on-wiki JSON configuration (MediaWiki:SWS).
@@ -344,6 +346,12 @@ class SWSExtension {
 
 	public static function onExtensionRegistration(): void {
 		self::requireComposerLibraries( Validator::class );
+		SubjectDisplayName::setPageNameFormatter( static function ( string $pageName ): string {
+			if ( MediaWikiServices::getInstance()->getMainConfig()->get( 'SWSMainSubjectLabelUseUnprefixedTitle' ) !== true ) {
+				return $pageName;
+			}
+			return Title::newFromText( $pageName )?->getText() ?? $pageName;
+		} );
 
 		// This registration-time gate must agree with SWSConfig::hasNeo4jBackend() at request time,
 		// so both resolve the URLs through the shared SWSConfigFactory::resolveReadUrl/resolveWriteUrl helpers.
@@ -2098,13 +2106,13 @@ class SWSExtension {
 		);
 	}
 
-	public function newSubjectSummaryLookup(): SubjectSummaryLookup {
+	public function newSubjectSummaryLookup( ?Authority $authority = null ): SubjectSummaryLookup {
 		$searchTimeLimit = MediaWikiServices::getInstance()->getMainConfig()
 			->get( MainConfigNames::MaxExecutionTimeForExpensiveQueries );
 
 		return new DatabaseSubjectSummaryLookup(
 			connectionProvider: MediaWikiServices::getInstance()->getConnectionProvider(),
-			readAuthorizer: $this->newPageReadAuthorizer( $this->getRequestAuthority() ),
+			readAuthorizer: $this->newPageReadAuthorizer( $authority ?? $this->getRequestAuthority() ),
 			titleFactory: MediaWikiServices::getInstance()->getTitleFactory(),
 			scanBound: self::SUBJECT_SUMMARY_SCAN_BOUND,
 			searchTimeLimit: is_int( $searchTimeLimit ) ? $searchTimeLimit : 0,
@@ -2366,6 +2374,10 @@ class SWSExtension {
 
 	public static function newCreateSubjectPageApi(): CreateSubjectPageApi {
 		return new CreateSubjectPageApi( csrfValidator: self::getCsrfValidator() );
+	}
+
+	public static function newGetSavedSchemaTableApi(): \AEWI\SWS\EntryPoints\REST\GetSavedSchemaTableApi {
+		return new \AEWI\SWS\EntryPoints\REST\GetSavedSchemaTableApi();
 	}
 
 	public static function newGetSubjectApi(): GetSubjectApi|Response {

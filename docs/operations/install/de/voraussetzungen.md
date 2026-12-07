@@ -2,7 +2,7 @@
 
 Für den Betreiber, der über die Installation dieser Fassung entscheidet.
 
-- Manifest-Mindestversion: **MediaWiki 1.47.0-wmf.24**. Dies ist die im laufenden Wiki bestätigte Version; eine spätere 1.47-stable-Fassung ist damit noch nicht geprüft.
+- Ab SWS 0.8.0-beta5 nennt das Manifest **MediaWiki 1.47.0** als Mindestversion.
 - **PHP ab 8.3**, bestätigt mit PHP 8.3.36, und der **klassische Parser**.
 - Ein bereits eingerichtetes MediaWiki mit installierten PHP-Abhängigkeiten und **Composer 2**. Seine Composer-Konfiguration muss `composer.local.json` über `wikimedia/composer-merge-plugin` einlesen.
 - **Python ab 3.9** für den Installer, Schreibrechte des Installationskontos auf Composer-Dateien und das Extension-Verzeichnis.

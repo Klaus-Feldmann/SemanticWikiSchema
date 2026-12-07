@@ -15,6 +15,18 @@ use AEWI\SWS\Domain\Page\PageSubjects;
  * for a Subject that does not exist yet. Change one and change the other.
  */
 class SubjectDisplayName {
+	/** @var ?\Closure(string): string Wiki title formatting for the main subject's fallback. */
+	private static ?\Closure $pageNameFormatter = null;
+
+	/**
+	 * @param ?\Closure(string): string $formatter
+	 * @return ?\Closure(string): string The previous formatter.
+	 */
+	public static function setPageNameFormatter( ?\Closure $formatter ): ?\Closure {
+		$previous = self::$pageNameFormatter;
+		self::$pageNameFormatter = $formatter;
+		return $previous;
+	}
 
 	/**
 	 * A Main Subject represents the page's own topic, so it falls back to the page name. Every other
@@ -58,7 +70,7 @@ class SubjectDisplayName {
 			&& $pageSubjects->isMainSubject( $subject->getId() )
 			&& !self::isTitledBySubjectOnIt( $pageName, $pageSubjects )
 		) {
-			return $pageName;
+			return self::$pageNameFormatter === null ? $pageName : ( self::$pageNameFormatter )( $pageName );
 		}
 
 		return null;

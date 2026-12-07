@@ -4,7 +4,7 @@ For the wiki operator deciding whether to install this release.
 
 | Component | Requirement / qualification |
 |---|---|
-| MediaWiki | Manifest minimum: 1.47.0-wmf.24. This is the live-confirmed core version; later core releases need their own qualification. |
+| MediaWiki | Starting with SWS 0.8.0-beta5, the manifest requires MediaWiki 1.47.0 or later. |
 | PHP | 8.3 or newer required by the manifest; live-confirmed on 8.3.36. |
 | Parser | Use the legacy parser for this release. The configuration page supplies the settings. |
 | Composer | Composer 2 available to the installation account; the working MediaWiki must already have its core dependencies. |

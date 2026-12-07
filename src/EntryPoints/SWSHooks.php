@@ -112,6 +112,7 @@ class SWSHooks {
 		if ( $carriesCreateSubjectButton ) {
 			SWSExtension::getInstance()->newFrontendModuleLoader()->loadCreateSubjectPageDeniedReason( $out );
 		}
+		FieldPageHeading::apply( $out );
 	}
 
 	/**
@@ -507,6 +508,7 @@ class SWSHooks {
 		$updater->addExtensionTable( 'sws_subject_page', $sqlDirectory . '/sws_subject_page.sql' );
 		$updater->addExtensionTable( 'sws_subject', $sqlDirectory . '/sws_subject.sql' );
 		$updater->addExtensionTable( 'sws_relation', $sqlDirectory . '/sws_relation.sql' );
+		$updater->addExtensionTable( 'sws_classification_type', $sqlDirectory . '/sws_classification_type.sql' );
 
 		foreach ( [ 'sws_id_counter', 'sws_identity', 'sws_identity_alias', 'sws_identity_host', 'sws_search_term' ] as $identityTable ) {
 			$updater->addExtensionTable( $identityTable, $sqlDirectory . '/' . $identityTable . '.sql' );
@@ -595,6 +597,10 @@ class SWSHooks {
 	}
 
 	public static function onParserFirstCallInit( Parser $parser ): void {
+		$parser->setFunctionHook( 'sws_table', SchemaTableParserFunction::render( ... ) );
+		$parser->setFunctionHook( 'sws_set', SWSSetParserFunction::render( ... ) );
+		$parser->setFunctionHook( 'sws_field', SchemaTableParserFunction::renderField( ... ) );
+
 		$neo4jPlugin = SWSExtension::getInstance()->getNeo4jPlugin();
 		if ( $neo4jPlugin === null ) {
 			self::registerUnconfiguredQueryFunction( $parser, 'cypher_raw', 'sws-cypher-raw-error-not-configured' );

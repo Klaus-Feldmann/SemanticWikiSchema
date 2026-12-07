@@ -5,6 +5,7 @@ declare( strict_types = 1 );
 namespace AEWI\SWS\EntryPoints\SpecialPages;
 
 use MediaWiki\Html\Html;
+use MediaWiki\MainConfigNames;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Message\Message;
 use MediaWiki\SpecialPage\SpecialPage;
@@ -26,7 +27,10 @@ class SpecialSWS extends SpecialPage {
 
 		SWSExtension::getInstance()->newFrontendModuleLoader()->load( $this->getOutput(), $this->getSkin() );
 
-		$attributes = [ 'id' => 'ext-sws-overview' ];
+		$attributes = [
+			'id' => 'ext-sws-overview',
+			'data-mw-sws-graph-explorer-url' => $this->getGraphExplorerUrl(),
+		];
 
 		// Special:GraphStores is restricted, and Special:SpecialPages lists it only to those who may use
 		// it. Offering a link here to anyone else would lead to a permissions error instead of a page.
@@ -43,6 +47,23 @@ class SpecialSWS extends SpecialPage {
 		}
 
 		$this->getOutput()->addHTML( Html::element( 'div', $attributes ) );
+	}
+
+	private function getGraphExplorerUrl(): string {
+		$default = rtrim( $this->getConfig()->get( MainConfigNames::ExtensionAssetsPath ), '/' )
+			. '/SemanticWikiSchema/graph-explorer/envendpoint.html';
+		$url = trim( $this->msg( 'sws-graph-explorer-url' )->inContentLanguage()->params( $default )->plain() );
+
+		if ( preg_match( '/[\x00-\x20\x7f]/', $url ) || str_contains( $url, '\\' ) ) {
+			return $default;
+		}
+		if ( str_starts_with( $url, '/' ) && !str_starts_with( $url, '//' ) ) {
+			return $url;
+		}
+		if ( preg_match( '~^https?://~i', $url ) && filter_var( $url, FILTER_VALIDATE_URL ) !== false ) {
+			return $url;
+		}
+		return $default;
 	}
 
 	/**

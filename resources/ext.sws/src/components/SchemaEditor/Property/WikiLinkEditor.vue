@@ -15,6 +15,16 @@
 			</template>
 			<CdxTextInput :model-value="property.wikiLink?.namespace || ''" @update:model-value="update( 'namespace', $event )" />
 		</CdxField>
+		<details v-if="property.type === 'select' && selectOptions.length">
+			<summary>{{ $i18n( 'sws-link-option-targets' ).text() }}</summary>
+			<CdxField v-for="option in selectOptions" :key="option.id">
+				<template #label>{{ option.label }}</template>
+				<CdxTextInput
+					:model-value="property.wikiLink?.optionTargets?.[ option.id ] ?? ''"
+					@update:model-value="setOptionTarget( option.id, $event )"
+				/>
+			</CdxField>
+		</details>
 		<template v-if="property.type === 'historicalDate'">
 			<CdxField>
 				<template #label>
@@ -40,9 +50,22 @@
 
 <script setup lang="ts">
 import { CdxCheckbox, CdxField, CdxTextInput } from '@wikimedia/codex';
+import { computed } from 'vue';
+import type { SelectProperty } from '@/domain/propertyTypes/Select';
 import type { PropertyDefinition } from '@/domain/PropertyDefinition';
 const props = defineProps<{ property: PropertyDefinition }>();
 const emit = defineEmits<{ 'update:property': [ Partial<PropertyDefinition> ] }>();
+const selectOptions = computed( () => props.property.type === 'select' ?
+	( props.property as SelectProperty ).options : [] );
+
+function setOptionTarget( id: string, value: string ): void {
+	const optionTargets = { ...props.property.wikiLink?.optionTargets, [ id ]: value.trim() };
+	if ( !value.trim() ) {
+		delete optionTargets[ id ];
+	}
+	emit( 'update:property', { wikiLink: { ...props.property.wikiLink, optionTargets } } );
+}
+
 function update( key: string, value: string | boolean ): void {
 	emit( 'update:property', { wikiLink: { ...props.property.wikiLink, [ key ]: value } } );
 }

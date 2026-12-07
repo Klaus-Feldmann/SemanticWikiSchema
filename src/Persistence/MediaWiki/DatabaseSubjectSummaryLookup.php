@@ -52,6 +52,7 @@ class DatabaseSubjectSummaryLookup implements SubjectSummaryLookup {
 
 	public function getSubjectSummaries( SubjectSummaryQuery $query ): SubjectSummaries {
 		$summaries = [];
+		$checkpoints = [];
 		$lastServed = null;
 		$position = $query->after;
 		$scanned = 0;
@@ -72,11 +73,14 @@ class DatabaseSubjectSummaryLookup implements SubjectSummaryLookup {
 
 				// A readable row past a full page is what says there is a next page.
 				if ( count( $summaries ) === $query->limit ) {
-					return new SubjectSummaries( $summaries, $lastServed );
+					return new SubjectSummaries( $summaries, $lastServed, $checkpoints );
 				}
 
 				$summaries[] = $row['summary'];
 				$lastServed = $row['cursor'];
+				if ( $query->continueOnScanLimit ) {
+					$checkpoints[$row['summary']->subjectId] = $lastServed;
+				}
 			}
 
 			if ( count( $rows ) < $requested ) {
@@ -86,7 +90,11 @@ class DatabaseSubjectSummaryLookup implements SubjectSummaryLookup {
 			$requested = $this->scanBound - $scanned;
 		}
 
-		return new SubjectSummaries( $summaries, null );
+		return new SubjectSummaries(
+			$summaries,
+			$query->continueOnScanLimit && $scanned >= $this->scanBound ? $position : null,
+			$checkpoints
+		);
 	}
 
 	/**

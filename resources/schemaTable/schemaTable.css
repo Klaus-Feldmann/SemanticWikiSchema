@@ -1,0 +1,119 @@
+.ext-sws-schema-table-content {
+	overflow-x: auto;
+}
+
+.ext-sws-schema-table-content td {
+	vertical-align: top;
+}
+
+.ext-sws-schema-table-sort {
+	margin-inline-start: 0.25em;
+	font: inherit;
+	font-size: 0.85em;
+}
+
+.ext-sws-schema-table-panel {
+	width: max-content;
+	max-width: 100%;
+	margin-inline-start: auto;
+	margin-block-end: 0.6em;
+}
+
+.ext-sws-schema-table-panel > p {
+	margin: 0.4em 0;
+}
+
+.ext-sws-schema-table-panel > [role='status'] {
+	text-align: end;
+}
+
+.ext-sws-schema-table-field-panel {
+	float: inline-end;
+	margin-inline-start: 1em;
+}
+
+.ext-sws-schema-table-after-panel {
+	clear: both;
+}
+
+.ext-sws-schema-table-search:not([hidden]) {
+	display: flex;
+	margin-block-start: 0.4em;
+}
+
+.ext-sws-schema-table-search-input {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+}
+
+.ext-sws-schema-table-search-input::before,
+.ext-sws-schema-table-search-input::after {
+	content: '';
+	position: absolute;
+	pointer-events: none;
+	color: var(--color-subtle, #72777d);
+}
+
+.ext-sws-schema-table-search-input::before {
+	inset-inline-start: 0.75em;
+	inset-block-start: 0.52em;
+	width: 0.57em;
+	height: 0.57em;
+	box-sizing: border-box;
+	border: 1px solid currentcolor;
+	border-radius: 50%;
+}
+
+.ext-sws-schema-table-search-input::after {
+	inset-inline-start: 1.18em;
+	inset-block-start: 1em;
+	width: 0.31em;
+	border-block-end: 1px solid currentcolor;
+	transform: rotate( 45deg );
+}
+
+.ext-sws-schema-table-search input,
+.ext-sws-schema-table-search button,
+.ext-sws-schema-table-column-filters input {
+	box-sizing: border-box;
+	border: 1px solid var(--border-color-base, #a2a9b1);
+	color: var(--color-base, inherit);
+	background-color: var(--background-color-base, transparent);
+	font: inherit;
+}
+
+.ext-sws-schema-table-search input,
+.ext-sws-schema-table-column-filters input {
+	width: 100%;
+	min-width: 0;
+	padding: 0.2em 0.4em;
+}
+
+.ext-sws-schema-table-search input {
+	padding-inline-start: 1.75em;
+}
+
+.ext-sws-schema-table-search button {
+	margin-inline-start: -1px;
+	padding-inline: 0.6em;
+	background-color: var(--background-color-interactive, #eaecf0);
+	cursor: pointer;
+}
+
+.ext-sws-schema-table-search input::placeholder,
+.ext-sws-schema-table-column-filters input::placeholder {
+	color: var(--color-placeholder, #72777d);
+	opacity: 1;
+}
+
+.ext-sws-schema-table-column-filters td {
+	padding: 0.25em;
+}
+
+@media ( max-width: 600px ) {
+	.ext-sws-schema-table-field-panel {
+		float: none;
+		margin-inline-start: auto;
+	}
+}

@@ -748,7 +748,7 @@ function copySubjectIri(): Promise<void> {
 			.ext-sws-subject-row:has( :focus-visible ) &,
 			.ext-sws-subject-row--highlighted &,
 			.ext-sws-subject-row--expanded &,
-			&:has( [ aria-expanded='true' ] ) {
+			&:has([aria-expanded='true']) {
 				// Keyboard-only focus reveal for the same reason as __actions above.
 				opacity: 1;
 			}

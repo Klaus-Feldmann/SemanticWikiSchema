@@ -64,6 +64,22 @@ class SubjectDisplayNameTest extends TestCase {
 		);
 	}
 
+	public function testPageNameFormatterOnlyAffectsTheMainSubjectFallback(): void {
+		$previous = SubjectDisplayName::setPageNameFormatter( static fn ( string $name ): string =>
+			str_starts_with( $name, 'Template:' ) ? substr( $name, strlen( 'Template:' ) ) : $name
+		);
+		try {
+			$this->assertSame( 'Graph:Map', $this->displayName( null, true, 'Template:Graph:Map' ) );
+			$this->assertSame( 'Graph:Atlas', $this->displayName( null, true, 'Template:Graph:Atlas' ) );
+			$this->assertSame( 'Graph:Map', $this->displayName( null, true, 'Graph:Map' ) );
+			$this->assertSame( 'Belarus', $this->displayName( new SubjectLabel( 'Belarus' ), true, 'Template:BLR' ) );
+			$this->assertSame( self::SCHEMA_NAME, $this->displayName( null, false, 'Template:BLR' ) );
+			$this->assertSame( self::SCHEMA_NAME, $this->displayName( null, true, 'Template:' . self::SUBJECT_ID ) );
+		} finally {
+			SubjectDisplayName::setPageNameFormatter( $previous );
+		}
+	}
+
 	public function testOtherSubjectWithoutLabelFallsBackToSchemaName(): void {
 		$this->assertSame(
 			self::SCHEMA_NAME,

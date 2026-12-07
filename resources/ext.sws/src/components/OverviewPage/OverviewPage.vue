@@ -25,8 +25,9 @@
 			<CdxCard
 				v-for="link in pageLinks"
 				:key="link.page"
-				:url="pageUrl( link.page )"
+				:url="'url' in link ? link.url : pageUrl( link.page )"
 				:icon="link.icon"
+				:class="{ 'ext-sws-overview__mirrored-icon': 'mirrorIcon' in link && link.mirrorIcon }"
 			>
 				<template #title>
 					{{ $i18n( link.label ).text() }}
@@ -80,18 +81,37 @@ const PAGE_LINKS = [
 		icon: cdxIconTable
 	},
 	{
-		page: 'Special:Mappings',
-		label: 'sws-special-mappings',
-		description: 'sws-overview-mappings-description',
-		icon: cdxIconGlobe
+		page: 'Special:SWSClassification',
+		label: 'sws-classifications-title',
+		description: 'sws-overview-classification-description',
+		icon: cdxIconListBullet,
+		mirrorIcon: true
 	},
 	{
 		page: 'Special:Layouts',
 		label: 'sws-special-layouts',
 		description: 'sws-overview-layouts-description',
 		icon: cdxIconLayout
+	},
+	{
+		page: 'Special:Mappings',
+		label: 'sws-special-mappings',
+		description: 'sws-overview-mappings-description',
+		icon: cdxIconGlobe
 	}
 ];
+
+const GRAPH_EXPLORER_LINK = {
+	page: 'graph-explorer',
+	label: 'sws-graph-explorer-title',
+	description: 'sws-overview-graph-explorer-description',
+	icon: [
+		'<path d="M4 4l12 12M4 16 16 4" stroke="currentColor" stroke-width="1.5"/>',
+		'<circle cx="10" cy="10" r="2.75"/>',
+		'<circle cx="4" cy="4" r="2.1"/><circle cx="16" cy="4" r="2.1"/>',
+		'<circle cx="4" cy="16" r="2.1"/><circle cx="16" cy="16" r="2.1"/>'
+	].join( '' )
+};
 
 const GRAPH_STORES_LINK = {
 	page: 'Special:GraphStores',
@@ -111,6 +131,7 @@ const props = defineProps<{
 	canManageGraphStores: boolean;
 	canEditConfiguration: boolean;
 	wikiHasSubjects: boolean;
+	graphExplorerUrl: string;
 }>();
 
 const subjectStore = useSubjectStore();
@@ -128,6 +149,7 @@ const showsRecentSubjects = computed(
 
 const pageLinks = computed( () => [
 	...PAGE_LINKS,
+	...( props.graphExplorerUrl ? [ { ...GRAPH_EXPLORER_LINK, url: props.graphExplorerUrl } ] : [] ),
 	...( props.canManageGraphStores ? [ GRAPH_STORES_LINK ] : [] ),
 	...( props.canEditConfiguration ? [ CONFIGURATION_LINK ] : [] )
 ] );
@@ -155,6 +177,10 @@ onMounted( async () => {
 
 	&__first-steps {
 		margin-bottom: @spacing-150;
+	}
+
+	&__mirrored-icon .cdx-card__icon {
+		transform: scaleX( -1 );
 	}
 
 	&__pages {

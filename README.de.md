@@ -1,4 +1,4 @@
-# Semantic WikiSchema (SWS) 0.7.0.3
+# Semantic WikiSchema (SWS) 0.8.0
 
 SWS erfasst strukturierte Metadaten und Forschungsdaten getrennt vom Artikeltext. Ein Schema legt die Felder fest; Autoren bearbeiten die zugehörigen Entitäten unter dem Reiter **Daten**. Wiederverwendbare Definitionen und stabile Kennungen ermöglichen die gemeinsame Pflege und direkte Abfrage der Daten.
 
@@ -35,8 +35,8 @@ Erweiterungen können für Seiten, die diese Vorlagen direkt oder indirekt
 einbinden, Folgejobs einplanen. Bei weit verbreiteten Vorlagen kann das
 einen großen Teil des Wikis betreffen.
 
-Geprüfte Umgebung: MediaWiki 1.47.0-wmf.24, PHP 8.3.36, Legacy-Parser und Vector 2022. Zusätzliche Dienste und Erweiterungen sind je nach gewünschter Funktion erforderlich.
+Geprüfte Umgebung: MediaWiki 1.47.0 mit Parsoid. Zusätzliche Dienste und Erweiterungen sind je nach gewünschter Funktion erforderlich.
 
 Softwaredesign: Klaus Feldmann / AufEinWort. Programmierung: ChatGPT/Sophos. [Mitwirkende](composer.json) · [Lizenz: GPL-2.0-or-later](COPYING).
 
-[SWS 0.7.0.3 herunterladen](https://github.com/Klaus-Feldmann/SemanticWikiSchema/releases/tag/v0.7.0.3) · [Release notes](RELEASE-NOTES.md)
+[SWS 0.8.0 herunterladen](https://github.com/Klaus-Feldmann/SemanticWikiSchema/releases/tag/v0.8.0) · [Release notes](RELEASE-NOTES.md)

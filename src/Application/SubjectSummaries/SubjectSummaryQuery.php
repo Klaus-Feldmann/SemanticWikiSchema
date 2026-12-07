@@ -19,6 +19,8 @@ readonly class SubjectSummaryQuery {
 		/** The last row of the previous page; null for the first page. */
 		public ?SubjectSummaryCursor $after,
 		public int $limit,
+		/** Continue a filtered candidate traversal after an internal index scan limit. */
+		public bool $continueOnScanLimit = false,
 	) {
 	}
 

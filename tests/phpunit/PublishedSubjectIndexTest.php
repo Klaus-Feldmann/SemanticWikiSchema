@@ -315,6 +315,22 @@ class PublishedSubjectIndexTest extends SWSIntegrationTestCase {
 		);
 	}
 
+	public function testUnprefixedFallbackFollowsMovesInNameSearch(): void {
+		$this->overrideConfigValue( 'SWSMainSubjectLabelUseUnprefixedTitle', true );
+		$pageId = $this->savePage(
+			$this->subject( self::ADA, label: null ),
+			$this->subject( self::ENGINE, label: 'Analytical Engine' )
+		)->getPageId();
+		$this->movePage( self::PAGE, 'Help:Computing:Notes' );
+
+		$this->assertSame( [ self::ADA => 'Computing:Notes', self::ENGINE => 'Analytical Engine' ],
+			$this->displayNamesOf( $pageId ) );
+		$matches = SWSExtension::getInstance()->getSubjectLabelLookup()->getSubjectLabelsMatching( 'Computing:Notes', 10, null );
+		$this->assertCount( 1, $matches );
+		$this->assertSame( self::ADA, $matches[0]->id );
+		$this->assertSame( 'Help:Computing:Notes', $matches[0]->pageTitle );
+	}
+
 	public function testMovingAPageThatPublishesAnOlderRevisionRenamesItsMainSubject(): void {
 		$approved = $this->savePage( $this->subject( self::ADA, label: null ) );
 		$this->savePage( $this->subject( self::ADA, label: 'Draft name' ) );

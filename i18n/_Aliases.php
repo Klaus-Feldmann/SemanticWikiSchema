@@ -3,6 +3,7 @@
 $specialPageAliases = [];
 
 $specialPageAliases['en'] = [
+	'SWSClassification' => [ 'Classification' ],
 	'NeoJson' => [ 'SWSJson', 'NeoJson' ],
 	'Schemas' => [ 'Schemas' ],
 	'Subjects' => [ 'Entities', 'Subjects' ],
@@ -15,6 +16,7 @@ $specialPageAliases['en'] = [
 ];
 
 $specialPageAliases['de'] = [
+ 'SWSClassification' => [ 'Einordnung' ],
  'NeoJson' => [ 'SWSJson', 'NeoJson' ],
  'Schemas' => [ 'Schemata', 'Schemas' ],
  'Subjects' => [ 'Entitäten', 'Subjekte' ],

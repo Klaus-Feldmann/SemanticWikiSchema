@@ -1,0 +1,28 @@
+[
+  {
+    "name": "sws_classification_type",
+    "comment": "Datatype definitions for page classifications.",
+    "columns": [
+      {
+        "name": "swsct_name",
+        "type": "binary",
+        "options": {
+          "notnull": true,
+          "length": 255
+        }
+      },
+      {
+        "name": "swsct_type",
+        "type": "binary",
+        "options": {
+          "notnull": true,
+          "length": 16
+        }
+      }
+    ],
+    "indexes": [],
+    "pk": [
+      "swsct_name"
+    ]
+  }
+]

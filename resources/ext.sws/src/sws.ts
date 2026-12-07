@@ -307,10 +307,11 @@ function initializeOverviewPage(): void {
 			const ext = SWSExtension.getInstance();
 			const canManageGraphStores = overviewPage.dataset.mwSwsCanManageGraphStores === 'true';
 			const canEditConfiguration = overviewPage.dataset.mwSwsCanEditConfiguration === 'true';
+			const graphExplorerUrl = overviewPage.dataset.mwSwsGraphExplorerUrl ?? '';
 			const wikiHasSubjects = overviewPage.dataset.mwSwsWikiHasSubjects === 'true';
 
 			// The Subject creator this page opens reaches value inputs that use v-tooltip.
-			const app = createMwApp( OverviewPage, { canManageGraphStores, canEditConfiguration, wikiHasSubjects } )
+			const app = createMwApp( OverviewPage, { canManageGraphStores, canEditConfiguration, wikiHasSubjects, graphExplorerUrl } )
 				.directive( 'tooltip', CdxTooltip );
 			app.use( ext.getPinia() );
 			SWSServices.registerServices( app );

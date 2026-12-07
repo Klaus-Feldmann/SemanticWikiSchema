@@ -10,7 +10,9 @@ SWS provides these parser functions for use in wikitext.
 |-------------------|-----|
 | Render a Subject visually on the page | [`{{#view}}`](#view) |
 | Show the page's Main Subject in full, where you choose | [`{{#main_subject}}`](#main_subject) |
-| Insert one property's value inline as text | [`{{#sws_value}}`](#sws_value) |
+| Insert one property's value inline as text | [`{{#sws-value}}`](#sws-value) |
+| Capture a field value from wikitext and optionally display it | [`{{#sws-set}}`](#sws-set) |
+| Show entities of a schema in a table | [`{{#sws-table}}`](#sws-table) |
 | Add a button that creates a Subject | [`{{#create_subject}}`](#create_subject) |
 | Run a custom Cypher query and see the raw results | [`{{#cypher_raw}}`](#cypher_raw) |
 | Run a custom SPARQL query and see the raw results | [`{{#sparql_raw}}`](#sparql_raw) |
@@ -94,17 +96,54 @@ referencing it and those it references.
 
 Any argument produces a visible parser error.
 
-## `{{#sws_value}}`
+## `{{#sws-set}}`
+
+Records a name and a text value on the page containing the call or transcluding its template.
+
+```wikitext
+{{#sws-set:Bearbeitungsstand=Entwurf}}
+{{#sws-set:Bearbeitungsstand=Entwurf|show}}
+{{#sws-set:Bearbeitungsstand=Entwurf|show|nolink}}
+```
+
+The default call is invisible. `show` links according to the datatype. Page and URL values link to
+their targets. Other valid values link to the matching pages. `show|nolink` renders the value as plain text. Repeated distinct values for one name are
+retained. A page may have classifications without any SWS entity or schema.
+
+When Semantic MediaWiki is disabled, SWS also reads `[[Bearbeitungsstand::Entwurf]]` from existing
+wikitext and links the value according to its datatype. `[[Bearbeitungsstand::Entwurf|in Arbeit]]` uses the custom label.
+The classification is available after MediaWiki has updated the page's secondary data.
+
+## `{{#sws-table}}`
+
+```wikitext
+{{#sws-table:S11|columns=FK1,FK2,FQ1|meta=id,label|sort=name}}
+{{#sws-table:Einordnungen|columns=Bearbeitungsstand,Zweck|filter=Bearbeitungsstand=Entwurf|sort=name}}
+```
+
+A schema table lists its entities. The `Einordnungen` table lists pages and their classifications.
+For this table, `columns` names classifications, and `filter` accepts an exact name and value.
+An unfiltered classification table with no column list shows the names found on its result pages.
+Table searches and column filters narrow the rows before pagination. Use an exact filter to
+narrow queries with more than 5,000 candidates.
+
+`Special:Classification` (`Spezial:Einordnung`) lists classification names with their page counts.
+Selecting a name shows its distinct values. Selecting a value’s page count shows the corresponding
+pages. Users with the `sws-classification-edit` right can set the type per name. The default is Text.
+
+## `{{#sws-value}}`
+
+The published spelling `#sws_value` is also accepted.
 
 Returns the value of a single property from a Subject, formatted as a string.
 
 ### Syntax
 
 ```
-{{#sws_value: <propertyName> }}
-{{#sws_value: <propertyName> | page=<pageName> }}
-{{#sws_value: <entityId> | <propertyName> }}
-{{#sws_value: <propertyName> | separator=<separator> }}
+{{#sws-value: <propertyName> }}
+{{#sws-value: <propertyName> | page=<pageName> }}
+{{#sws-value: <entityId> | <propertyName> }}
+{{#sws-value: <propertyName> | separator=<separator> }}
 ```
 
 ### Parameters
@@ -137,9 +176,9 @@ as "empty".
 The result is text escaped with MediaWiki's Wikitext encoder. Field content does not execute templates, HTML, categories or formatting. Callers can use the result as a link target, link caption or template argument:
 
 ```wikitext
-[[{{#sws_value: E3 | F4 }}]]
-[[{{#sws_value: E3 | F4 }}|Geburtsjahr]]
-{{My template | date={{#sws_value: E3 | F4 }} }}
+[[{{#sws-value: E3 | F4 }}]]
+[[{{#sws-value: E3 | F4 }}|Geburtsjahr]]
+{{My template | date={{#sws-value: E3 | F4 }} }}
 ```
 
 `F4` must exist in the entity's schema; ordinary field names work as well. The caller chooses the link syntax. MediaWiki's normal title rules apply, including its restrictions on characters in titles. Use `[[:…]]` to link to a category or file page instead of categorizing or embedding it. If a value is empty, conditional template logic can suppress the surrounding link or label.
@@ -156,16 +195,16 @@ HTML character references may be present when another parser function receives t
 ### Examples
 
 ```
-Founded: {{#sws_value: Founded at}}
-Status: {{#sws_value: Status | page=ACME Inc}}
-Process owner: {{#sws_value: E3 | Process owner }}
-Tags: {{#sws_value: Tags | separator=;}}
+Founded: {{#sws-value: Founded at}}
+Status: {{#sws-value: Status | page=ACME Inc}}
+Process owner: {{#sws-value: E3 | Process owner }}
+Tags: {{#sws-value: Tags | separator=;}}
 ```
 
 Passing a value to another extension's parser function:
 
 ```
-{{#read-confirmation: audience={{#sws_value: Target audience}}}}
+{{#read-confirmation: audience={{#sws-value: Target audience}}}}
 ```
 
 ## `{{#create_subject}}`

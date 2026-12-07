@@ -604,5 +604,22 @@
 	"sws-entity-description-missing-category": "Tracking category name, without the Category namespace prefix. Administrators can override this message to choose a different category; an empty string or hyphen disables this hint. Applies only to the page main entity, not secondary entities.",
 	"sws-entity-description-missing-category-desc": "Description shown on Special:TrackingCategories for the missing main entity description tracking category.",
 	"sws-field-validation-category": "Tracking category name without namespace. Use a hyphen to disable the category.",
-	"sws-field-validation-category-desc": "Description for the saved entity field validation tracking category on Special:TrackingCategories."
+	"sws-field-validation-category-desc": "Description for the saved entity field validation tracking category on Special:TrackingCategories.",
+	"sws-table-partial": "Status indicated when the next table page may still contain more matching entities.",
+	"sws-link-option-targets": "Heading of schema editor settings for mapping selection option IDs to table cell link targets.",
+	"sws-field-info": "Field metadata shown on a field documentation page. $1 is the field label and $2 is the localized type.",
+	"sws-field-option-info": "Metadata for an option. $1 is the option label, $2 the field label, and $3 the localized field type.",
+	"sws-field-info-error": "Error on a field documentation page if the SWS field definition is unavailable.",
+	"sws-field-label-language": "Language of the field label shown on a field documentation page. $1 is a language code.",
+	"sws-table-caption-filter": "Caption for a filtered schema table. $1 is the schema name and ID, $2 the filter field and $3 the value label.",
+	"sws-field-labels-edit-summary": "Edit summary for storing updated field labels on an SWS field page.",
+	"sws-table-filter-placeholder": "Placeholder for a table column filter input.",
+	"sws-table-filter-column": "Accessible name of a column filter input. $1 is the column heading.",
+	"sws-table-search": "Label of the text search input on an SWS table.",
+	"sws-table-search-submit": "Submit button for searching an SWS table.",
+	"sws-table-page-size": "Label of the rows per table page selector.",
+	"sws-table-sort-asc": "Accessible label for a table sort button. $1 is the column heading.",
+	"sws-table-sort-desc": "Accessible label for a descending table sort button. $1 is the column heading.",
+	"sws-table-order-limit": "Error shown when the complete table sort exceeds the work limit.",
+	"sws-table-show-filter-column": "Checkbox label for showing the column corresponding to the current filtered field value."
 }

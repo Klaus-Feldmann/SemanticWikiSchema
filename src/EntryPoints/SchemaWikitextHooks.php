@@ -17,6 +17,7 @@ use AEWI\SWS\SWSExtension;
 use AEWI\SWS\Persistence\MediaWiki\Subject\SubjectSlotReader;
 use AEWI\SWS\Persistence\MediaWiki\Subject\MediaWikiSubjectRepository;
 use AEWI\SWS\EntryPoints\Jobs\SchemaWikitextRefreshJob;
+use AEWI\SWS\EntryPoints\Jobs\FieldPageSearchRefreshJob;
 use AEWI\SWS\EntryPoints\Processing\ProcessingHooks;
 use AEWI\SWS\EntryPoints\Processing\UserWikitextProcessor;
 use Throwable;
@@ -96,10 +97,25 @@ final class SchemaWikitextHooks {
 			$main = $revision->getContent( SlotRecord::MAIN );
 			$oldMain = $old?->getContent( SlotRecord::MAIN );
 			if ( $main instanceof SchemaContent || $oldMain instanceof SchemaContent ) {
+				$title = $wikiPage->getTitle();
 				if ( $main?->getText() !== $oldMain?->getText() ) {
-					$title = $wikiPage->getTitle();
 					DeferredUpdates::addCallableUpdate( static function () use ( $title ): void {
 						MediaWikiServices::getInstance()->getJobQueueGroup()->push( new SchemaWikitextRefreshJob( $title, [ 'after' => 0 ] ) );
+					} );
+				}
+				// The hook's original revision can refer to an older edit with identical content on a revert.
+				$parentId = $revision->getParentId();
+				$parent = $parentId ? MediaWikiServices::getInstance()->getRevisionLookup()->getRevisionById( $parentId ) : null;
+				$parentMain = $parent?->getContent( SlotRecord::MAIN );
+				$editor = $user->getId();
+				if ( $editor > 0 && preg_match( '/^S[1-9][0-9]{0,17}$/D', $title->getText() ) === 1 &&
+					$main?->getText() !== $parentMain?->getText()
+				) {
+					$sourceRevision = $revision->getId();
+					DeferredUpdates::addCallableUpdate( static function () use ( $title, $editor, $sourceRevision ): void {
+						MediaWikiServices::getInstance()->getJobQueueGroup()->push( new FieldPageSearchRefreshJob( $title, [
+							'after' => 0, 'editor' => $editor, 'sourceRevision' => $sourceRevision,
+						] ) );
 					} );
 				}
 				return;

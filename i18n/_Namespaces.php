@@ -13,11 +13,15 @@ $namespaceNames['en'] = [
 	SWSExtension::NS_MAPPING + 1 => 'Mapping_talk',
 	SWSExtension::NS_SUBJECT => 'Entity',
 	SWSExtension::NS_SUBJECT + 1 => 'Entity_talk',
+	SWSExtension::NS_FIELD => 'Field',
+	SWSExtension::NS_FIELD + 1 => 'Field_talk',
 ];
 
 $namespaceNames['de'] = [
  SWSExtension::NS_SUBJECT => 'Entität',
  SWSExtension::NS_SUBJECT + 1 => 'Entität_Diskussion',
+ SWSExtension::NS_FIELD => 'Feld',
+ SWSExtension::NS_FIELD + 1 => 'Feld_Diskussion',
 ];
 $namespaceAliases = [];
 $namespaceAliases['en'] = [ 'Subject' => SWSExtension::NS_SUBJECT, 'Subject_talk' => SWSExtension::NS_SUBJECT + 1,

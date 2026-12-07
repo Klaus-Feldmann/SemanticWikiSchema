@@ -43,7 +43,7 @@ export interface PropertyDefinition {
 	readonly default?: Value;
 	readonly externalProperty?: ExternalProperty;
     readonly fieldNotes?: { type: 'text' | 'wikitext'; annotate?: boolean };
-	readonly wikiLink?: { values?: boolean; namespace?: string; label?: boolean; labelTarget?: string; externalTarget?: 'source' | 'local'; dateBceDe?: string; dateBceEn?: string };
+	readonly wikiLink?: { values?: boolean; namespace?: string; label?: boolean; labelTarget?: string; externalTarget?: 'source' | 'local'; dateBceDe?: string; dateBceEn?: string; optionTargets?: Record<string, string> };
 
 	/**
 	 * Severity per Constraint name for Constraints written in the object form

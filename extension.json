@@ -2,13 +2,13 @@
 	"name": "SemanticWikiSchema",
 	"type": "semantic",
 	"namemsg": "sws-name",
-	"version": "0.7.0.3",
+	"version": "0.8.0",
 	"author": "Softwaredesign und Weiterentwicklung des Forks: [https://aufeinwort.info/ Klaus Feldmann / AufEinWort], Programmierung: ChatGPT/Sophos. Basiert auf [https://neowiki.ai NeoWiki] von [https://professional.wiki/ Professional Wiki], [https://www.entropywins.wtf/mediawiki Jeroen De Dauw], Morne Alberts, [https://www.mediawiki.org/wiki/User:Alistair3149 Alistair3149] und [https://github.com/ProfessionalWiki/NeoWiki/graphs/contributors?all=1 weiteren Mitwirkenden].",
 	"url": "https://github.com/Klaus-Feldmann/SemanticWikiSchema",
 	"license-name": "GPL-2.0-or-later",
 	"descriptionmsg": "sws-description",
 	"requires": {
-		"MediaWiki": ">= 1.47.0-wmf.24",
+		"MediaWiki": ">= 1.47.0",
 		"platform": {
 			"php": ">= 8.3"
 		}
@@ -30,6 +30,12 @@
 		"AEWI\\SWS\\Tests\\": "tests/phpunit",
 		"AEWI\\RedHerb\\": "tests/RedHerb/src"
 	},
+	"ParsoidModules": [
+		{
+			"name": "SWSClassifications",
+			"domProcessors": [ "AEWI\\SWS\\EntryPoints\\SchemaWikitextDomProcessor", "AEWI\\SWS\\EntryPoints\\ClassificationDomProcessor" ]
+		}
+	],
 	"Hooks": {
 		"ExtensionTypes": "AEWI\\SWS\\EntryPoints\\SWSHooks::onExtensionTypes",
 		"RestCheckCanExecute": "AEWI\\SWS\\EntryPoints\\REST\\BrowserSessionAccess::onRestCheckCanExecute",
@@ -40,7 +46,9 @@
 		"LoadExtensionSchemaUpdates": "AEWI\\SWS\\EntryPoints\\SWSHooks::onLoadExtensionSchemaUpdates",
 		"ParserOptionsRegister": "AEWI\\SWS\\EntryPoints\\SWSHooks::onParserOptionsRegister",
 		"PageRenderingHash": "AEWI\\SWS\\EntryPoints\\SWSHooks::onPageRenderingHash",
+		"EditFormPreloadText": "AEWI\\SWS\\EntryPoints\\FieldPageLinks::onEditFormPreloadText",
 		"ParserFirstCallInit": "AEWI\\SWS\\EntryPoints\\SWSHooks::onParserFirstCallInit",
+		"InternalParseBeforeLinks": "AEWI\\SWS\\EntryPoints\\PageClassification::onInternalParseBeforeLinks",
 		"ParserAfterTidy": "AEWI\\SWS\\EntryPoints\\SWSHooks::onParserAfterTidy",
 		"OutputPageParserOutput": "AEWI\\SWS\\EntryPoints\\SWSHooks::onOutputPageParserOutput",
 		"RevisionFromEditComplete": [
@@ -85,7 +93,10 @@
 		],
 		"UserGetRights": "AEWI\\SWS\\EntryPoints\\Processing\\ProcessingIdentity::addRead",
 		"UserGetRightsRemove": "AEWI\\SWS\\EntryPoints\\Processing\\ProcessingIdentity::restrictRights",
-		"RevisionDataUpdates": "AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onRevisionDataUpdates",
+		"RevisionDataUpdates": [
+			"AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onRevisionDataUpdates",
+			"AEWI\\SWS\\EntryPoints\\PageClassification::onRevisionDataUpdates"
+		],
 		"SMW::Store::BeforeDataUpdateComplete": "AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onBeforeStore",
 		"PageMoveComplete": "AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onPageMoveComplete",
 		"LinksUpdate": "AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onLinksUpdate",
@@ -101,7 +112,9 @@
 			"class": "AEWI\\SWS\\EntryPoints\\Jobs\\RebuildLastEditorPagesJob",
 			"needsPage": false
 		},
-		"swsSchemaWikitextRefresh": "AEWI\\SWS\\EntryPoints\\Jobs\\SchemaWikitextRefreshJob"
+		"swsFieldPageSearchRefresh": "AEWI\\SWS\\EntryPoints\\Jobs\\FieldPageSearchRefreshJob",
+		"swsSchemaWikitextRefresh": "AEWI\\SWS\\EntryPoints\\Jobs\\SchemaWikitextRefreshJob",
+		"swsWikidataRegistrationRefresh": "AEWI\\SWS\\EntryPoints\\Jobs\\WikidataRegistrationRefreshJob"
 	},
 	"ContentHandlers": {
 		"SWSSubject": "AEWI\\SWS\\EntryPoints\\Content\\SubjectContentHandler",
@@ -180,6 +193,18 @@
 			"id": 7481,
 			"constant": "NS_SWS_SUBJECT_TALK",
 			"name": "Entity_talk"
+		},
+		{
+			"id": 7482,
+			"constant": "NS_SWS_FIELD",
+			"name": "Field",
+			"subpages": false,
+			"content": true
+		},
+		{
+			"id": 7483,
+			"constant": "NS_SWS_FIELD_TALK",
+			"name": "Field_talk"
 		}
 	],
 	"AvailableRights": [
@@ -187,7 +212,8 @@
 		"sws-layout-edit",
 		"sws-mapping-edit",
 		"sws-query",
-		"sws-admin"
+		"sws-admin",
+		"sws-classification-edit"
 	],
 	"GroupPermissions": {
 		"*": {
@@ -199,7 +225,8 @@
 			"sws-mapping-edit": true
 		},
 		"sysop": {
-			"sws-admin": true
+			"sws-admin": true,
+			"sws-classification-edit": true
 		}
 	},
 	"GrantPermissions": {
@@ -229,6 +256,7 @@
 		}
 	},
 	"SpecialPages": {
+		"SWSClassification": "AEWI\\SWS\\EntryPoints\\SpecialPages\\SpecialSWSClassifications",
 		"NeoJson": "AEWI\\SWS\\EntryPoints\\SpecialPages\\SpecialNeoJson",
 		"Schemas": "AEWI\\SWS\\EntryPoints\\SpecialPages\\SpecialSchemas",
 		"Subjects": "AEWI\\SWS\\EntryPoints\\SpecialPages\\SpecialSubjects",
@@ -305,6 +333,10 @@
 			"description": "Whether this wiki puts Subjects before pages. False by default, which is page-first: a new Subject goes on the page it was created from, and links to Subjects lead to pages. True makes it subject-first: a new Subject gets a page of its own, and links lead to Special:Subject. See https://github.com/Klaus-Feldmann/SemanticWikiSchema/blob/master/docs/operations/installation.md#choosing-page-first-or-subject-first",
 			"value": false
 		},
+		"SWSMainSubjectLabelUseUnprefixedTitle": {
+			"description": "Use the page title without its namespace as the fallback name of an unnamed main entity.",
+			"value": false
+		},
 		"SWSDataLanguages": {
 			"description": "The languages this wiki's data is in, as BCP 47 language tags, such as [ \"de\", \"fr\", \"it\" ]. The monolingual text editor offers them in this order, with any other language a search away. Empty by default, which stands for the wiki's content language ($wgLanguageCode). See https://github.com/Klaus-Feldmann/SemanticWikiSchema/blob/master/docs/operations/installation.md#data-languages",
 			"value": []
@@ -344,6 +376,16 @@
 		"SWSMagic": "i18n/_Magic.php"
 	},
 	"RestRoutes": [
+		{
+			"path": "/sws/v0/saved-schema-table",
+			"method": [ "GET" ],
+			"factory": "AEWI\\SWS\\SWSExtension::newGetSavedSchemaTableApi"
+		},
+		{
+			"path": "/sws/v0/schema-table/{schema}",
+			"method": [ "GET" ],
+			"class": "AEWI\\SWS\\EntryPoints\\REST\\GetSchemaTableApi"
+		},
 		{
 			"path": "/sws/v0/page/{pageId}/mainSubject",
 			"method": [
@@ -665,6 +707,47 @@
 		"remoteExtPath": "SemanticWikiSchema"
 	},
 	"ResourceModules": {
+		"ext.sws.schemaTable": {
+			"scripts": [
+				"resources/schemaTable/schemaTable.js"
+			],
+			"styles": [ "resources/schemaTable/schemaTable.css" ],
+			"dependencies": [
+				"mediawiki.util"
+			],
+			"messages": [
+				"sws-table-id",
+				"sws-table-label",
+				"sws-table-description",
+				"sws-table-language",
+				"sws-table-loading",
+				"sws-table-caption",
+				"sws-table-caption-filter",
+				"sws-table-filter-placeholder",
+				"sws-table-filter-column",
+				"sws-table-search",
+				"sws-table-search-submit",
+				"sws-table-page-size",
+				"sws-table-show-filter-column",
+				"sws-table-sort-asc",
+				"sws-table-sort-desc",
+				"sws-table-order-limit",
+				"sws-table-previous",
+				"sws-table-next",
+				"sws-table-page",
+				"sws-table-partial",
+				"sws-table-invalid",
+				"sws-classifications-bad-value",
+				"sws-field-info",
+				"sws-field-option-info",
+				"sws-field-info-error",
+				"sws-field-label-language",
+				"sws-table-empty",
+				"sws-table-error",
+				"sws-table-yes",
+				"sws-table-no"
+			]
+		},
 		"ext.sws": {
 			"class": "MediaWiki\\ResourceLoader\\CodexModule",
 			"dependencies": [
@@ -1234,6 +1317,8 @@
 				"sws-subjects-recently-edited",
 				"sws-subjects-view-all",
 				"sws-overview-subjects-description",
+				"sws-classifications-title",
+				"sws-overview-classification-description",
 				"sws-special-subjects",
 				"comma-separator",
 				"parentheses",
@@ -1244,6 +1329,8 @@
 				"sws-overview-layouts-description",
 				"sws-overview-mappings-description",
 				"sws-overview-graph-stores-description",
+				"sws-graph-explorer-title",
+				"sws-overview-graph-explorer-description",
 				"sws-overview-configuration",
 				"sws-overview-configuration-description",
 				"sws-overview-schemas-description",

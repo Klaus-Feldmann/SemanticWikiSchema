@@ -37,6 +37,18 @@ abstract class PropertyDefinition {
 		return $this->core->constraintSeverities[$constraint] ?? Severity::Warning;
 	}
 
+	private static function validOptionTargets( mixed $targets ): bool {
+		if ( !is_array( $targets ) ) {
+			return false;
+		}
+		foreach ( $targets as $id => $target ) {
+			if ( (string)$id === '' || !is_string( $target ) || trim( $target ) === '' || strlen( $target ) > 512 ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	public function getWikiLink(): ?array {
 		return $this->core->wikiLink;
 	}
@@ -153,6 +165,7 @@ abstract class PropertyDefinition {
 				$expected = match ( $key ) {
 					'values', 'label' => is_bool( $value ),
 					'namespace', 'labelTarget' => is_string( $value ),
+					'optionTargets' => self::validOptionTargets( $value ),
 					'dateBceDe', 'dateBceEn' => is_string( $value ) && strlen( $value ) <= 64 && trim( $value ) !== '',
 					'externalTarget' => in_array( $value, [ 'source', 'local' ], true ),
 					default => false,
