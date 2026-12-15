@@ -1,6 +1,7 @@
 import type { Schema, SchemaName } from '@/domain/Schema';
 
 export interface SchemaSummary {
+	tablePage?: string;
 	name: string;
 	id?: string;
 	identityLanguage?: string;

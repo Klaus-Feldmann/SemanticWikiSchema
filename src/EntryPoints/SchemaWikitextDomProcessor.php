@@ -12,8 +12,10 @@ use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Parser\ParserOutputFlags;
 use MediaWiki\Parser\Parsoid\Config\PageConfig;
 use MediaWiki\Title\Title;
+use Wikimedia\Parsoid\Core\DomSourceRange;
 use Wikimedia\Parsoid\DOM\Element;
 use Wikimedia\Parsoid\DOM\Node;
+use Wikimedia\Parsoid\Ext\DOMDataUtils;
 use Wikimedia\Parsoid\Ext\DOMProcessor;
 use Wikimedia\Parsoid\Ext\ParsoidExtensionAPI;
 
@@ -58,6 +60,8 @@ final class SchemaWikitextDomProcessor extends DOMProcessor {
 			$wrapper = $extApi->getTopLevelDoc()->createElement( 'div' );
 			$wrapper->setAttribute( 'typeof', self::GENERATED );
 			$wrapper->setAttribute( 'about', $extApi->newAboutId() );
+			// Section wrapping expects a source range for encapsulated content, even when its offsets are unknown.
+			DOMDataUtils::getDataParsoid( $wrapper )->dsr = new DomSourceRange( null, null, null, null );
 			$wrapper->appendChild( $fragment );
 			$root->appendChild( $wrapper );
 		}

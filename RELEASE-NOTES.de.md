@@ -1,3 +1,11 @@
+# SemanticWikiSchema 0.9.0
+
+- **Tabellenseiten.** Im Schemaeditor lässt sich eine Wikiseite mit einer gespeicherten `#sws-table`-Abfrage hinterlegen. Schema und Entitäten verlinken auf die Datentabelle. UserAI kann den Seitentitel mit `sws-get-schema` und die Tabelle mit `sws-read-table` abrufen.
+- **Parsoid.** SWS ergänzt die für die Abschnittsverarbeitung benötigten Metadaten von erzeugtem Schema-Wikitext. Das behebt die Warnungen beim Neuaufbau unter Parsoid 0.24.2.
+- **SchemaBaseBridge 0.21.4.** Wikidata-Abfragen für Felder und Lua-Module sind mit SchemaBaseBridge und UnlinkedWikibase möglich. WikibaseClient und Wikibase Repository sind dafür entbehrlich. Der Lua-Zugriff auf SWS-Einordnungen wurde für Module wie Kategoriestufen erweitert.
+
+[Upgrade auf 0.9.0](docs/operations/upgrade-0.9.0.md) · [Wikidata einrichten](docs/operations/install/de/erweiterungen.md#wikidata-ohne-lokales-wikibase)
+
 ## SemanticWikiSchema 0.8.0
 
 Diese Version wurde auf AufEinWort mit MediaWiki 1.47.0 und Parsoid geprüft. Sie setzt PHP 8.3 oder neuer voraus.

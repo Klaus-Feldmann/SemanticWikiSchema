@@ -3,8 +3,7 @@
 Für den Betreiber, der die erfolgreich installierte Erweiterung aktiviert. Folgendes in die vorhandene Datei einfügen; die Datei nicht vollständig ersetzen:
 
 ```php
-$wgUseParsoidParser = false;
-$wgUseParsoidLinksUpdate = false;
+$wgUseParsoidParser = true;
 
 wfLoadExtension( 'SemanticWikiSchema' );
 wfLoadExtension(

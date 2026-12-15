@@ -1,3 +1,11 @@
+# SemanticWikiSchema 0.9.0
+
+- **Saved table pages.** Set an optional table page on a schema. The schema and its entities link to the page, and User AI can discover and query it.
+- **Parsoid.** SWS supplies section metadata for generated schema wikitext, fixing warnings during data rebuilds under Parsoid 0.24.2.
+- **SchemaBaseBridge 0.21.4.** Query Wikidata through SchemaBaseBridge and UnlinkedWikibase without installing Wikibase Client or Repository. Lua classification queries have been extended for modules such as Kategoriestufen.
+
+[Composer upgrade](docs/operations/upgrade-0.9.0.md) · [Wikidata setup](docs/operations/install/integrations.md#wikidata-without-a-local-wikibase-installation)
+
 # SemanticWikiSchema 0.8.0
 
 Tested on MediaWiki 1.47.0 with Parsoid. This release adds page classifications and tables, supports schema-level wikitext in Parsoid, and persists the Wikidata registration after an asynchronous title lookup through the AufEinWort registration helper and UnlinkedWikibase. Follow the [Composer upgrade guide](docs/operations/upgrade-0.8.0.md).

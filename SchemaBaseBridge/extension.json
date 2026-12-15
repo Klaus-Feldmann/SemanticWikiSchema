@@ -2,7 +2,7 @@
 	"name": "SchemaBaseBridge",
 	"url": "https://github.com/Klaus-Feldmann/SemanticWikiSchema",
 	"namemsg": "swsbasebridge-name",
-	"version": "0.21.1",
+	"version": "0.21.4",
 	"license-name": "GPL-2.0-or-later",
 	"author": "Softwaredesign: [https://aufeinwort.info/ Klaus Feldmann / AufEinWort], Programmierung: ChatGPT/Sophos.",
 	"type": "wikibase",
@@ -20,7 +20,12 @@
 		"ExtensionTypes": "SWSBaseBridge\\Hooks::onExtensionTypes",
 		"SWSRegistration": "SWSBaseBridge\\Hooks::onSWSRegistration",
 		"ScribuntoExternalLibraries": "SWSBaseBridge\\Hooks::onScribuntoExternalLibraries",
+		"ParserFirstCallInit": "SWSBaseBridge\\Hooks::onParserFirstCallInit",
+		"GetDoubleUnderscoreIDs": "SWSBaseBridge\\Hooks::onGetDoubleUnderscoreIDs",
 		"BeforePageDisplay": "SWSBaseBridge\\Hooks::onBeforePageDisplay"
+	},
+	"ExtensionMessagesFiles": {
+		"SchemaBaseBridgeMagic": "SchemaBaseBridge.i18n.magic.php"
 	},
 	"APIModules": {
 		"swsbaseidentity": "SWSBaseBridge\\ApiIdentity",
@@ -37,6 +42,14 @@
 		"SWSBaseBridgeLocalSiteId": {
 			"value": null,
 			"description": "Optional explicit site ID of this wiki in the local Wikibase repository."
+		},
+		"SWSBaseBridgeWikidataAutoNamespaces": {
+			"value": null,
+			"description": "Namespaces for automatic Wikidata assignments. Null uses the main namespace by default."
+		},
+		"SWSBaseBridgeWikidataExplicitNamespaces": {
+			"value": null,
+			"description": "Namespaces for Wikidata assignments with an explicit ID or source title. Null permits all content pages outside special namespaces."
 		}
 	},
 	"descriptionmsg": "swsbasebridge-desc",

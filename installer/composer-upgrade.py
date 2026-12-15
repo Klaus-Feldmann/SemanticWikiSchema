@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage a Composer configuration for the SemanticWikiSchema 0.8.0 distribution."""
+"""Stage a Composer configuration for the SemanticWikiSchema 0.9.0 distribution."""
 import argparse
 import hashlib
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 NAME = 'aufeinwort/semantic-wikischema'
-VERSION = '0.8.0'
+VERSION = '0.9.0'
 DIST = Path(__file__).with_name(f'SemanticWikiSchema-{VERSION}-dist.zip')
 
 
@@ -16,8 +16,13 @@ def sws_repository(entry):
     return isinstance(package, dict) and package.get('name') == NAME
 
 
-def prepare(local, archive):
-    if not isinstance(local.get('require'), dict) or NAME not in local['require']:
+def prepare(local, archive, first_install=False):
+    requirements = local.setdefault('require', {})
+    if not isinstance(requirements, dict):
+        raise ValueError('Expected require to be an object in composer.local.json.')
+    if first_install and NAME in requirements:
+        raise ValueError(f'{NAME} is already configured. Run the helper without --first-install.')
+    if not first_install and NAME not in requirements:
         raise ValueError(f'Expected an existing {NAME} requirement in composer.local.json.')
     with ZipFile(archive) as distribution:
         if distribution.testzip() is not None:
@@ -39,7 +44,7 @@ def prepare(local, archive):
     if isinstance(repositories, list):
         local['repositories'] = [entry for entry in repositories if not sws_repository(entry)] + [new_repository]
     elif isinstance(repositories, dict):
-        key = 'sws-release-0-8-0'
+        key = 'sws-release-' + VERSION.replace('.', '-')
         if key in repositories and not sws_repository(repositories[key]):
             raise ValueError(f'Repository name already in use: {key}')
         local['repositories'] = {name: entry for name, entry in repositories.items()
@@ -55,8 +60,10 @@ def main():
     parser.add_argument('--input', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--archive', type=Path, default=DIST)
+    parser.add_argument('--first-install', action='store_true', help='Add SWS to an existing MediaWiki.')
     args = parser.parse_args()
-    result = prepare(json.loads(args.input.read_text(encoding='utf-8')), args.archive.resolve(strict=True))
+    result = prepare(json.loads(args.input.read_text(encoding='utf-8')),
+                     args.archive.resolve(strict=True), args.first_install)
     with args.output.open('x', encoding='utf-8') as output:
         json.dump(result, output, ensure_ascii=False, indent=4)
         output.write('\n')

@@ -43,6 +43,7 @@ class SchemaPersistenceDeserializer {
 			description: $json['description'] ?? '',
 			properties: $this->propertiesFromJson( $json ),
 			subjectsAreDependent: ( $json['subjectsAreDependent'] ?? false ) === true,
+			tablePage: isset( $json['tablePage'] ) ? trim( $json['tablePage'] ) : null,
 			fieldKeyChanges: \AEWI\SWS\Domain\Schema\FieldKeyChanges::validateHistory( $json['fieldKeyChanges'] ?? [] ),
 		);
 	}

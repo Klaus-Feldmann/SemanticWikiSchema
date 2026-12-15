@@ -67,6 +67,7 @@
 							:schema-name="schemaName"
 							@click.stop
 						/>
+						<SchemaTableLink :title="tablePage" />
 						<span class="ext-sws-subject-row__count">
 							{{ $i18n( 'sws-managesubjects-statement-count', statementCount ).text() }}<span v-if="providedStatementCount === null && subject.getPageIdentifiers().getPageId() > 0"> …</span>
 						</span>
@@ -247,6 +248,7 @@ import { schemaNameToShow } from '@/presentation/schemaNameToShow.ts';
 import { rdfProjectionsFor, subjectExportUrls } from '@/presentation/DataExportMenu.ts';
 import { subjectIri } from '@/presentation/subjectIri.ts';
 import { copyToClipboard } from '@/presentation/copyToClipboard.ts';
+import SchemaTableLink from '@/components/common/SchemaTableLink.vue';
 import SchemaNameDisplay from '@/components/common/SchemaNameDisplay.vue';
 import SubjectStatementsView from '@/components/SubjectsManager/SubjectStatementsView.vue';
 import DataExportButtons from '@/components/SubjectsManager/DataExportButtons.vue';
@@ -337,6 +339,11 @@ const displayName = computed( () => identifyingSubjectName(
 	schemaStore.schemas.get( props.subject.getSchemaName() ) as Schema | undefined
 ) );
 const schemaName = computed( () => schemaNameToShow( props.subject ) );
+const tablePage = computed( () => {
+	const name = props.subject.getSchemaName();
+	const schema = schemaStore.schemas.get( name );
+	return schema ? schema.getTablePage() : schemaStore.schemaSummaries.get( name )?.tablePage;
+} );
 const providedStatementCount = ref<number | null>( null );
 const statementCount = computed( () => providedStatementCount.value ?? props.subject.getNamesOfNonEmptyProperties().length );
 const exportUrls = computed( () => subjectExportUrls( props.subject.getId().text ) );

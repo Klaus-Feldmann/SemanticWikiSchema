@@ -60,6 +60,7 @@ class GetSchemaSummariesApi extends SimpleHandler {
 	 */
 	private function schemaToSummary( Schema $schema ): array {
 		return [
+			...( $schema->getTablePage() === null ? [] : [ 'tablePage' => $schema->getTablePage() ] ),
 			'name' => $schema->getName()->getText(),
             ...( $schema->getId() === null ? [] : [ 'id'=>$schema->getId()->text ] + $schema->getIdentity()->toJson() ),
 			'description' => $schema->getDescription(),

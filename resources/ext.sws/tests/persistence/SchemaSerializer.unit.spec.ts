@@ -29,6 +29,18 @@ describe( 'SchemaSerializer', () => {
 			} );
 		} );
 
+		it( 'preserves the table page through ordinary schema edits and omits it when cleared', () => {
+			const schema = new SchemaDeserializer().deserialize( 'Test', {
+				tablePage: 'AEW:SWS/Tabellen/S12',
+				propertyDefinitions: {},
+			} );
+
+			const edited = schema.withDescription( 'Updated' ).withFieldKeyChanges( [] );
+			expect( JSON.parse( serializer.serializeSchema( edited ) ).tablePage ).toBe( 'AEW:SWS/Tabellen/S12' );
+			expect( JSON.parse( serializer.serializeSchema( edited.withTablePage( null ) ) ) ).not.toHaveProperty( 'tablePage' );
+			expect( edited.asNew( 'Copy' ).getTablePage() ).toBeNull();
+		} );
+
 		it( 'declares the subjects of a schema with dependent subjects dependent', () => {
 			const schema = newSchema( { title: 'Birth', description: '', properties: new PropertyDefinitionList( [] ), subjectsAreDependent: true } );
 

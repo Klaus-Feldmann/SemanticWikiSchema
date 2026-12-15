@@ -20,6 +20,7 @@
 				>
 					<SchemaNameDisplay :schema-name="schemaNameBadge" />
 				</div>
+				<SchemaTableLink :title="schema.getTablePage()" />
 			</div>
 			<CdxButton
 				v-if="canEditSubject"
@@ -72,6 +73,7 @@ import { useLayoutStore } from '@/stores/LayoutStore.ts';
 import { SWSServices } from '@/SWSServices.ts';
 import SubjectEditorDialog from '@/components/SubjectEditor/SubjectEditorDialog.vue';
 import { useSubjectEditor } from '@/composables/useSubjectEditor.ts';
+import SchemaTableLink from '@/components/common/SchemaTableLink.vue';
 import SchemaNameDisplay from '@/components/common/SchemaNameDisplay.vue';
 import { schemaNameToShow } from '@/presentation/schemaNameToShow.ts';
 import { subjectDisplayName } from '@/presentation/subjectDisplayName.ts';

@@ -2,8 +2,8 @@
 
 Für den Betreiber, der über die Installation dieser Fassung entscheidet.
 
-- Ab SWS 0.8.0-beta5 nennt das Manifest **MediaWiki 1.47.0** als Mindestversion.
-- **PHP ab 8.3**, bestätigt mit PHP 8.3.36, und der **klassische Parser**.
+- **MediaWiki 1.47.0** oder neuer.
+- **PHP ab 8.3** und **Parsoid**.
 - Ein bereits eingerichtetes MediaWiki mit installierten PHP-Abhängigkeiten und **Composer 2**. Seine Composer-Konfiguration muss `composer.local.json` über `wikimedia/composer-merge-plugin` einlesen.
 - **Python ab 3.9** für den Installer, Schreibrechte des Installationskontos auf Composer-Dateien und das Extension-Verzeichnis.
 - Eine von der verwendeten MediaWiki-Version unterstützte Datenbank. SWS enthält SQL-Definitionen für MySQL/MariaDB, PostgreSQL und SQLite; dies ist keine vollständige Laufzeitprüfung aller drei Datenbankserver.

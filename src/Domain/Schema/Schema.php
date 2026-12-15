@@ -16,12 +16,14 @@ readonly class Schema {
 		private ?\AEWI\SWS\Domain\Identity\SchemaId $id = null,
 		private ?\AEWI\SWS\Domain\Identity\LocalizedIdentity $identity = null,
 		private array $fieldKeyChanges = [],
+		private ?string $tablePage = null,
 	) {
 		if ( $id !== null && ( $name->getText() !== $id->text || $identity === null ) ) {
 			throw new \InvalidArgumentException( 'Schema ID must match its ID page and have identity metadata' );
 		}
 	}
 
+	public function getTablePage(): ?string { return $this->tablePage; }
 	public function getFieldKeyChanges(): array { return $this->fieldKeyChanges; }
 	public function getFieldKeyVersion(): int { return count( $this->fieldKeyChanges ); }
 

@@ -1,4 +1,4 @@
-<includeonly>{{#aewiwikidata:{{{Q|}}}|{{{Titel|}}}|{{{automatisch|1}}}|{{{Fehlkategorie|}}}}}</includeonly><noinclude>
+<includeonly>{{#sws-wikidata:{{{Q|}}}|{{{Titel|}}}|{{{automatisch|1}}}|{{{Fehlkategorie|}}}}}</includeonly><noinclude>
 Minimales Einrichtungsbeispiel für Vorlage:SemanticWikiSchema/Wikidata.
 Aufruf: {{SemanticWikiSchema/Wikidata|Q=Q154751}}.
 Ohne Q-ID wird anhand des angegebenen Titels beziehungsweise des Seitennamens ein deutscher Wikipedia-Sitelink abgefragt; dies gilt nur in den freigegebenen Namensräumen.

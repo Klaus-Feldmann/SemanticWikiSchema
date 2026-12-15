@@ -8,6 +8,8 @@ use Exception;
 use InvalidArgumentException;
 use MediaWiki\Extension\Scribunto\Engines\LuaCommon\LibraryBase;
 use MediaWiki\Extension\Scribunto\Engines\LuaCommon\LuaError;
+use MediaWiki\MediaWikiServices;
+use MediaWiki\Title\Title;
 use AEWI\SWS\Domain\Schema\SchemaReference;
 use AEWI\SWS\EntryPoints\ParserAuthority;
 use AEWI\SWS\Infrastructure\ParserPageDependencyRecorder;
@@ -68,6 +70,7 @@ class ScribuntoLuaLibrary extends LibraryBase {
 			'getSubject' => [ $this, 'getSubject' ],
 			'getSubjects' => [ $this, 'getSubjects' ],
 			'getSchema' => [ $this, 'getSchema' ],
+			'getPageCategories' => [ $this, 'getPageCategories' ],
             'collectFields' => [ $this, 'collectFields' ],
             'hasAutomaticAnnotations' => [ $this, 'hasAutomaticAnnotations' ],
 		];
@@ -146,6 +149,27 @@ class ScribuntoLuaLibrary extends LibraryBase {
 		}
 
 		return $this->getSubjectDataLookup()->getSubjectsData( $this->getTitle(), $pageName );
+	}
+
+	/** Returns the category links already stored by MediaWiki, including template-generated links. */
+	public function getPageCategories( ?string $pageName = null ): array {
+		$this->checkTypeOptional( 'mw.sws.getPageCategories', 1, $pageName, 'string', null );
+		$this->incrementExpensiveFunctionCount();
+		$title = $pageName === null ? $this->getTitle() : Title::newFromText( $pageName );
+		$parser = $this->getParser();
+		if ( $title === null || $title->isExternal() || !$title->canExist() ||
+			!ParserAuthority::of( $parser )->authorizeRead( 'read', $title ) ) {
+			return [ [] ];
+		}
+		( new ParserPageDependencyRecorder( $parser ) )->recordDependencyOn( $title );
+		// Category membership can also change when an included template is edited.
+		$parser->getOutput()->updateCacheExpiry( 600 );
+		$page = MediaWikiServices::getInstance()->getWikiPageFactory()->newFromTitle( $title );
+		$categories = [];
+		foreach ( $page->getCategories() as $category ) {
+			$categories[count( $categories ) + 1] = $category->getPrefixedText();
+		}
+		return [ $categories ];
 	}
 
 	public function query( ?string $cypher = null, ?array $params = null ): array {

@@ -60,6 +60,10 @@ function sws.collectFields(options)
     return php.collectFields(options)
 end
 
+function sws.getPageCategories(pageName)
+    return php.getPageCategories(pageName)
+end
+
 function sws.hasAutomaticAnnotations()
     return php.hasAutomaticAnnotations()
 end

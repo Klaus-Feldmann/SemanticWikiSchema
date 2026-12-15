@@ -9,5 +9,16 @@
 	"swsbasebridge-property-invalid": "Ungültige Eigenschaftssuche.",
 	"swsbasebridge-property-unavailable": "Die Eigenschaftssuche ist derzeit nicht verfügbar.",
 	"swsbasebridge-name": "SchemaBaseBridge",
-	"swsbasebridge-desc": "Verknüpft Semantic WikiSchema mit Wikidata und lokalem Wikibase und stellt Quellenwerte, Beschreibungen und Herkunftsinformationen für Datenansichten, Graph Explorer, Exporte und strukturierte Abfragen bereit."
+	"swsbasebridge-desc": "Verknüpft Semantic WikiSchema mit Wikidata und lokalem Wikibase und stellt Quellenwerte, Beschreibungen und Herkunftsinformationen für Datenansichten, Graph Explorer, Exporte und strukturierte Abfragen bereit.",
+	"swsbasebridge-wikidata-registration-notice": "Wikidata-Zuordnung: $1",
+	"swsbasebridge-wikidata-registration-invalid-id": "Ungültige Q-ID.",
+	"swsbasebridge-wikidata-registration-conflicting-id": "Widersprüchliche Q-IDs auf derselben Seite.",
+	"swsbasebridge-wikidata-registration-invalid-title": "Bitte einen einzelnen Wikipedia-Artikeltitel ohne Abschnitt angeben.",
+	"swsbasebridge-wikidata-registration-limit": "Abfragelimit erreicht.",
+	"swsbasebridge-wikidata-registration-unavailable": "UnlinkedWikibase ist nicht geladen.",
+	"swsbasebridge-wikidata-registration-pending": "Der externe Abruf steht aus oder ist fehlgeschlagen.",
+	"swsbasebridge-wikidata-registration-api-error": "Die externe API meldet einen Fehler.",
+	"swsbasebridge-wikidata-registration-missing": "Kein Wikidata-Seitenlink für diesen Wikipedia-Titel gefunden.",
+	"swsbasebridge-wikidata-registration-ambiguous": "Die externe Antwort enthält keine eindeutige Q-ID.",
+	"swsbasebridge-wikidata-registration-invalid-smw-property": "Ungültiger SMW-Attributname für Wikidata-ID."
 }

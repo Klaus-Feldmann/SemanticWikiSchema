@@ -6,7 +6,7 @@ import { setupMwMock, createI18nMock } from '../../VueTestHelpers.ts';
 import { newSchema } from '@/TestHelpers.ts';
 
 function mountComponent( schema: Schema, canEditSchema: boolean = false, canCreateSubject: boolean = false ): VueWrapper {
-	setupMwMock( { functions: [ 'msg' ] } );
+	setupMwMock( { functions: [ 'msg', 'util' ] } );
 
 	return mount( SchemaDisplayHeader, {
 		props: { schema, canEditSchema, canCreateSubject },
@@ -28,6 +28,17 @@ describe( 'SchemaDisplayHeader', () => {
 
 		expect( wrapper.find( '.ext-sws-schema-display-header__title' ).text() ).toBe( 'Test schema' );
 		expect( wrapper.find( '.ext-sws-schema-display-header__description' ).text() ).toBe( 'A schema for people' );
+	} );
+
+	it( 'links to the configured table page and hides the link when it is cleared', async () => {
+		const schema = newSchema().withTablePage( 'AEW:SWS/Tabellen/S12' );
+		const wrapper = mountComponent( schema );
+
+		expect( wrapper.get( 'a' ).attributes( 'href' ) ).toBe( '/wiki/AEW:SWS/Tabellen/S12' );
+		expect( wrapper.get( 'a' ).text() ).toBe( 'sws-schema-table-link' );
+
+		await wrapper.setProps( { schema: schema.withTablePage( null ) } );
+		expect( wrapper.find( 'a' ).exists() ).toBe( false );
 	} );
 
 	it( 'hides description when schema has none', () => {

@@ -110,6 +110,17 @@ describe( 'SchemaEditorDialog', () => {
 			expect( saved.getIdentity()?.labels ).toEqual( { de: 'Persönlichkeit', en: 'Person' } );
 			expect( saved.getIdentity()?.descriptions ).toEqual( terms.descriptions );
 		} );
+		it( 'keeps the identity editor and table page together above the property editor', () => {
+			const wrapper = mountComponent( schema() );
+			const identity = wrapper.getComponent( IdentityEditor ).element;
+			const body = identity.closest( '.cdx-dialog__body' )!;
+			const settings = identity.closest( '.ext-sws-schema-editor-dialog__settings' )!;
+			const propertyEditor = wrapper.getComponent( SchemaEditor ).element;
+
+			expect( Array.from( body.children ) ).toEqual( [ settings, propertyEditor ] );
+			expect( settings.querySelector( ':scope > .cdx-field input' ) ).not.toBeNull();
+		} );
+
 		it( 'blocks clearing every schema label', async () => {
 			const wrapper = mountComponent( schema() );
 			await wrapper.findComponent( IdentityEditor ).vm.$emit( 'update:modelValue', { ...terms, labels: {} } );

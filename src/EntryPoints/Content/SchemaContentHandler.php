@@ -64,6 +64,14 @@ class SchemaContentHandler extends JsonContentHandler {
 		if ( $status->isOK() ) {
 			try {
 				$new = json_decode( $content->getText(), true, 512, JSON_THROW_ON_ERROR );
+				if ( isset( $new['tablePage'] ) ) {
+					$tablePage = trim( $new['tablePage'] );
+					$tableTitle = Title::newFromText( $tablePage );
+					if ( !$tableTitle?->canExist() || preg_match( '~[|#\r\n]|^[a-z][a-z0-9+.-]*://~i', $tablePage ) ) {
+						$status->fatal( 'sws-schema-table-page-invalid' );
+						return $status;
+					}
+				}
 				$oldRevision = \MediaWiki\MediaWikiServices::getInstance()->getRevisionLookup()->getRevisionByTitle( $title, 0, \Wikimedia\Rdbms\IDBAccessObject::READ_LATEST );
 				$old = json_decode( $oldRevision?->getContent( 'main' )?->getText() ?? '{}', true );
 				\AEWI\SWS\Domain\Schema\FieldKeyChanges::validateEdit( is_array( $old ) ? $old : [], $new );

@@ -1,7 +1,7 @@
 {
   "name": "SemanticWikiSchema",
-  "bridgeVersion": "0.21.1",
-  "prepared": "2026-12-07",
+  "bridgeVersion": "0.21.4",
+  "prepared": "2026-12-15",
   "upstreamBase": {
     "repository": "ProfessionalWiki/NeoWiki",
     "commit": "92cf0e347d40899647cdbb1312c4f0dc09768ae3",
@@ -32,15 +32,15 @@
       "Subjekt"
     ]
   },
-  "extensionVersion": "0.8.0",
-  "developmentBuild": "0.8.0",
+  "extensionVersion": "0.9.0",
+  "developmentBuild": "0.9.0",
   "developmentStage": "release",
-  "baseVersion": "0.8.0-beta17",
+  "baseVersion": "0.8.0",
   "releaseStatus": "stable",
   "publicationAllowed": true,
-  "runtimeLiveInstallVerified": true,
+  "runtimeLiveInstallVerified": false,
   "existingDataMigrationRequired": false,
-  "runtimeVerification": "MediaWiki 1.47.0 with Parsoid on AufEinWort. Orders 107 and 108 verify Wikidata registration and its automatic persistence on the original revision.",
+  "runtimeVerification": "Individual updates verified on AufEinWort with MediaWiki 1.47.0 and Parsoid 0.24.2. The saved Schema:12 table was read and filtered through UserAI and MCP Server 0.4.5.",
   "fieldIdentity": {
     "scope": "schema + exact field key, for every valid spelling",
     "automaticNumbering": false,
@@ -63,7 +63,7 @@
     ],
     "automaticFieldNumbering": false
   },
-  "version": "0.8.0",
+  "version": "0.9.0",
   "derivedDataRebuildRequired": false,
   "phpNamespace": "AEWI\\SWS",
   "namespaceRenameRequiresDataMigration": false,

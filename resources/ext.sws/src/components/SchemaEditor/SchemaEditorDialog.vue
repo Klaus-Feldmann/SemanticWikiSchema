@@ -53,12 +53,21 @@
 				</CdxButton>
 			</template>
 
-			<div class="ext-sws-schema-editor-dialog__identity">
+			<div class="ext-sws-schema-editor-dialog__settings">
 				<IdentityEditor
 					v-if="identity"
 					:id="props.initialSchema.getId()"
 					:model-value="identity"
 					@update:model-value="identity = $event; markChanged()" />
+
+				<CdxField
+					:optional="true"
+					:status="tablePageValid ? 'default' : 'error'"
+					:messages="tablePageMessages"
+				>
+					<template #label>{{ $i18n( 'sws-schema-table-page' ).text() }}</template>
+					<CdxTextInput v-model="tablePage" />
+				</CdxField>
 			</div>
 
 			<SchemaEditor
@@ -72,7 +81,7 @@
 				<SummaryAction
 					:help-text="$i18n( 'sws-edit-summary-help-text-schema' ).text()"
 					:save-button-label="$i18n( 'sws-save-schema' ).text()"
-					:save-disabled="!hasChanged || saving"
+					:save-disabled="!hasChanged || !tablePageValid || saving"
 					@save="handleSave"
 				/>
 			</template>
@@ -103,8 +112,9 @@ import SummaryAction from '@/components/common/SummaryAction.vue';
 import CloseConfirmationDialog from '@/components/common/CloseConfirmationDialog.vue';
 import EditableText from '@/components/common/EditableText.vue';
 import SchemaCreatorDialog from '@/components/SchemaCreator/SchemaCreatorDialog.vue';
-import { CdxButton, CdxDialog, CdxIcon } from '@wikimedia/codex';
+import { CdxButton, CdxDialog, CdxField, CdxIcon, CdxTextInput } from '@wikimedia/codex';
 import { cdxIconClose } from '@wikimedia/codex-icons';
+import { pageTitleInput } from '@/presentation/localPages.ts';
 import { Schema } from '@/domain/Schema.ts';
 import { computed, nextTick, ref, watch } from 'vue';
 import { useChangeDetection } from '@/composables/useChangeDetection.ts';
@@ -128,6 +138,11 @@ const emit = defineEmits<{
 const schemaEditor = ref<SchemaEditorExposes | null>( null );
 const description = ref( props.initialSchema.getDescription() );
 const identity = ref( props.initialSchema.getIdentity() );
+const tablePage = ref( props.initialSchema.getTablePage() ?? '' );
+const tablePageTitle = computed( () => tablePage.value.trim() );
+const tablePageValid = computed( () => tablePageTitle.value === '' ||
+	( Array.from( tablePageTitle.value ).length <= 255 && pageTitleInput( tablePageTitle.value ) !== null ) );
+const tablePageMessages = computed( () => tablePageValid.value ? {} : { error: mw.msg( 'sws-schema-table-page-invalid' ) } );
 const { hasChanged: committed, markChanged, resetChanged } = useChangeDetection();
 
 // A description still being typed is already something to save, and nothing once it is discarded.
@@ -135,13 +150,15 @@ const descriptionDirty = ref( false );
 
 const descriptionField = ref<InstanceType<typeof EditableText> | null>( null );
 
-const hasChanged = computed( (): boolean => committed.value || descriptionDirty.value );
+const hasChanged = computed( (): boolean => committed.value || descriptionDirty.value ||
+	tablePageTitle.value !== ( props.initialSchema.getTablePage() ?? '' ) );
 
 const dialogTitle = computed( () => mw.msg( 'sws-editing-schema', props.initialSchema.getLabel() ) );
 
 watch( () => props.initialSchema, ( schema ) => {
 	description.value = schema.getDescription();
 	identity.value = schema.getIdentity();
+	tablePage.value = schema.getTablePage() ?? '';
 } );
 
 function onDescriptionChanged( value: string ): void {
@@ -173,6 +190,7 @@ watch( () => props.open, ( isOpen ) => {
 		// Reopening after a discard must not keep the abandoned description.
 		description.value = props.initialSchema.getDescription();
 		identity.value = props.initialSchema.getIdentity();
+		tablePage.value = props.initialSchema.getTablePage() ?? '';
 		resetChanged();
 	}
 } );
@@ -185,7 +203,7 @@ async function writeSchema( summary: string ): Promise<void> {
 	descriptionField.value?.commit();
 	await nextTick();
 
-	if ( !schemaEditor.value ) {
+	if ( !schemaEditor.value || !tablePageValid.value ) {
 		return;
 	}
 
@@ -199,7 +217,8 @@ async function writeSchema( summary: string ): Promise<void> {
 		return;
 	}
 
-	const schema = identity.value === null ? schemaEditor.value.getSchema() : schemaEditor.value.getSchema().withIdentity( identity.value );
+	const draft = schemaEditor.value.getSchema().withTablePage( tablePageTitle.value || null );
+	const schema = identity.value === null ? draft : draft.withIdentity( identity.value );
 	if ( schema.getId() !== null && !Object.keys( identity.value?.labels ?? {} ).some( ( lang ) => identity.value!.labels[ lang ].trim() !== '' ) ) {
 		mw.notify( mw.msg( 'sws-schema-creator-name-required' ), { type: 'error' } );
 		return;
@@ -234,15 +253,12 @@ defineExpose( { hasChanged } );
 	&.cdx-dialog {
 		.ext-sws-schema-dialog-size();
 
-		/* Codex's own `overflow-y: auto` is kept, so anything the columns do not scroll
-			themselves stays reachable at the body, and it is what already lets this flex item
-			shrink below its content. `display: grid` hands the bounded height down to the one
-			child. `flex-grow`, because Codex 2 leaves the body at its content's height and pushes
-			the footer down instead. */
+		/* Give the settings their natural height and the property editor the remaining
+			height. Keep Codex's body overflow so content stays reachable at small heights. */
 		.cdx-dialog__body {
 			padding: 0;
 			display: grid;
-            grid-template-rows: auto minmax( 0, 1fr );
+			grid-template-rows: auto minmax( 0, 1fr );
 			flex-grow: 1;
 		}
 
@@ -268,11 +284,12 @@ defineExpose( { hasChanged } );
 		}
 	}
 
-    &__identity {
-        max-height: 35vh;
-        overflow-y: auto;
-        padding-inline: @spacing-100;
-    }
+	&__settings {
+		max-height: 35vh;
+		overflow-y: auto;
+		padding-inline: @spacing-100;
+		padding-block-end: @spacing-100;
+	}
 
 	&__dependence {
 		margin: @spacing-25 0 0;

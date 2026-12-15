@@ -10,6 +10,9 @@
 			>
 				{{ schema.getDescription() }}
 			</div>
+			<div v-if="schema.getTablePage()">
+				<SchemaTableLink :title="schema.getTablePage()" />
+			</div>
 			<p
 				v-if="schema.subjectsAreDependent()"
 				class="ext-sws-schema-display-header__dependence"
@@ -41,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import SchemaTableLink from '@/components/common/SchemaTableLink.vue';
 import { Schema } from '@/domain/Schema.ts';
 import { CdxButton, CdxIcon } from '@wikimedia/codex';
 import { cdxIconAdd, cdxIconEdit } from '@wikimedia/codex-icons';

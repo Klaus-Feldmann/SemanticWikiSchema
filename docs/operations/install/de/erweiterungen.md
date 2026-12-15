@@ -10,32 +10,23 @@ Die [Apache-Beispieldatei](../../../../publication/apache-sws.example.conf) muss
 
 `graph-explorer/config.js` muss zum API-Pfad und zur RDF-Basis des Wikis passen. Nach Einrichtung und Befüllung des Stores die Klassen und Instanzen auswählen und auf die Zeichenfläche übernehmen. Ein neuer Aufruf zeichnet nicht automatisch alle Entitäten.
 
-## Wikidata und lokales Wikibase
+## Wikidata ohne lokales Wikibase
 
-Ein Quellenfeld braucht eine zugeordnete Q-ID und eine passende P-ID. SchemaBaseBridge ist enthalten; eigene Eingaben und Labels haben Vorrang.
+Für Abfragen bei Wikidata genügen SchemaBaseBridge und UnlinkedWikibase. Wikibase Repository, WikibaseClient, WikibaseLexeme und EntitySchema brauchst du dafür nicht zu installieren. Ein Quellenfeld braucht eine zugeordnete Q-ID und eine passende P-ID. Eigene SWS-Werte und Benennungen haben Vorrang.
 
-## Optionale Wikidata-Registrierung
+Für Lua-Abfragen zusätzlich Scribunto laden. SchemaBaseBridge stellt `mw.swsbase.wikidata` und bei fehlendem WikibaseClient die von `Modul:Wikidata` verwendeten `mw.wikibase`-Methoden bereit. [Lua-Referenz](../../../authoring/lua-api.md)
 
-Für Wikidata-Feldwerte braucht SWS eine Zuordnung der Seite zu einer Quellenentität. Besteht diese bereits, ist kein weiterer Registrierungshelfer nötig. Die mitgelieferte Datei `AewiWikidataRegistrierung.php` kann eine Q-ID als Seiteneigenschaft `unlinkedwikibase_id` registrieren, die SchemaBaseBridge ausliest.
+## Wikidata-Zuordnung
 
-Für diesen Weg UnlinkedWikibase installieren und laden. In LocalSettings.php ergänzen:
-
-```php
-$wgAewiWikidataAutoNamespaces = [ NS_MAIN ];
-// Ohne Semantic MediaWiki die optionale SMW-Ausgabe des Helfers abschalten:
-// $wgAewiWikidataSmwProperty = '';
-require_once "$IP/extensions/SemanticWikiSchema/integrations/registration/AewiWikidataRegistrierung.php";
-```
-
-Das Laden registriert `#aewiwikidata`; zusätzlich ist ein Aufruf auf der Seite oder über deren Vorlage/Schema erforderlich. Bei bekannter Zuordnung auf der betreffenden Seite beispielsweise:
+SchemaBaseBridge registriert die Zuordnung als Seiteneigenschaft `unlinkedwikibase_id`. Auf der Seite oder in einer eingebundenen Vorlage steht zum Beispiel:
 
 ```wikitext
-{{#aewiwikidata:Q2063917}}
+{{#sws-wikidata:Q2063917}}
 ```
 
-Ohne Q-ID kann der Helfer den Seitentitel über den Sitelink der deutschsprachigen Wikipedia auflösen. Dies ist keine sprachunabhängige oder garantierte Identitätszuordnung. Alle Optionen und die mitgelieferte Minimalvorlage stehen in der [Helferreferenz](../../../../integrations/registration/README.de.md). Jobs betreiben und die erlangte Zuordnung prüfen. Der Helfer schreibt nicht in Wikidata oder die lokale Wikibase.
+Ohne Q-ID sucht die Funktion den angegebenen oder aktuellen Titel in den Seitenlinks der deutschsprachigen Wikipedia. Standardmäßig ist diese automatische Suche auf den Hauptnamensraum beschränkt. Der Hintergrundabruf benötigt den Job-Runner.
 
-Nur eine Dateikopie laden. Wird der Helfer bereits über einen anderen Pfad eingebunden, nicht zusätzlich die Paketkopie laden. Die zugehörige Magic-Word-Datei bindet er selbst ein. Seine Einstellungen sind von den 22 registrierten SWS-Optionen getrennt. Standortspezifische Speicherbenennungs- oder Deepcat-/Fuseki-Dateien sind keine allgemeinen SWS-Voraussetzungen.
+Beim Wechsel von `AewiWikidataRegistrierung.php` den separaten `require_once` aus LocalSettings.php entfernen. `#aewiwikidata` bleibt ein Alias. Eigene Namensraumlisten können als `$wgSWSBaseBridgeWikidataAutoNamespaces` und `$wgSWSBaseBridgeWikidataExplicitNamespaces` gesetzt werden. Bestehende Listen mit den alten Namen werden weiterhin berücksichtigt.
 
 ## SMW und Lua
 

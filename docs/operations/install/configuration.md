@@ -3,9 +3,7 @@
 For the operator enabling the newly installed extension. Add this to the existing LocalSettings.php; do not replace the file:
 
 ```php
-// SWS 0.7.0.4 is qualified with the legacy parser.
-$wgUseParsoidParser = false;
-$wgUseParsoidLinksUpdate = false;
+$wgUseParsoidParser = true;
 
 wfLoadExtension( 'SemanticWikiSchema' );
 wfLoadExtension(
@@ -17,7 +15,7 @@ wfLoadExtension(
 $wgSWSAutoRenderMainSubject = false;
 ```
 
-SchemaBaseBridge is included in the package. Load SWS and the bridge once each. Load optional prerequisite extensions such as Scribunto, Wikibase and SMW according to their own instructions.
+SchemaBaseBridge is included in the package. Load SWS and the bridge once each. Load the extensions required by your chosen [integrations](integrations.md).
 
 No setting is needed for these defaults:
 

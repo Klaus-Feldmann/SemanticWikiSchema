@@ -30,6 +30,25 @@ local nw = require('mw.sws')
 
 `require` fails on a wiki where the library is [removed](../operations/restricted-content.md#removing-the-lua-library).
 
+## Reading Wikidata
+
+With SchemaBaseBridge and UnlinkedWikibase loaded, use `require('mw.swsbase.wikidata')`.
+`getEntity(id)` reads the entity, including its claims. `getLabel(id)` and
+`getDescription(id)` return text in the wiki content language.
+`getSitelink(id, site)` takes a Wikidata site ID such as `dewiki`. With
+the site omitted, it returns the associated local page title.
+
+An omitted entity ID uses the current page's Wikidata association. A pending
+or failed fetch raises a Lua error. A confirmed missing entity returns `nil`.
+Existing modules can replace `require('Modul:Wikidata/API')` with
+`require('mw.swsbase.wikidata')`.
+
+When Wikibase Client is absent, SchemaBaseBridge also supplies the
+`mw.wikibase` methods used by Wikipedia's `Modul:Wikidata`, including
+entity objects, statements, labels, descriptions, sitelinks and badges.
+An omitted site resolves locally. Pass an explicit site ID, such as
+`dewiki`, for a foreign title. The data still comes from UnlinkedWikibase.
+
 ## Functions
 
 ### `nw.getValue(propertyName, options)`

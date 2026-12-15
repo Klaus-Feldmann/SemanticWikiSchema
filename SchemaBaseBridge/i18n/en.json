@@ -9,5 +9,16 @@
 	"swsbasebridge-property-invalid": "Invalid property lookup.",
 	"swsbasebridge-property-unavailable": "Property lookup is currently unavailable.",
 	"swsbasebridge-name": "SchemaBaseBridge",
-	"swsbasebridge-desc": "Connects Semantic WikiSchema to Wikidata and local Wikibase, providing source values, descriptions and provenance for data views, Graph Explorer, exports and structured queries."
+	"swsbasebridge-desc": "Connects Semantic WikiSchema to Wikidata and local Wikibase, providing source values, descriptions and provenance for data views, Graph Explorer, exports and structured queries.",
+	"swsbasebridge-wikidata-registration-notice": "Wikidata association: $1",
+	"swsbasebridge-wikidata-registration-invalid-id": "Invalid Q-ID.",
+	"swsbasebridge-wikidata-registration-conflicting-id": "Conflicting Q-IDs on the same page.",
+	"swsbasebridge-wikidata-registration-invalid-title": "Enter one Wikipedia article title without a section.",
+	"swsbasebridge-wikidata-registration-limit": "Lookup limit reached.",
+	"swsbasebridge-wikidata-registration-unavailable": "UnlinkedWikibase is not loaded.",
+	"swsbasebridge-wikidata-registration-pending": "The external lookup is pending or failed.",
+	"swsbasebridge-wikidata-registration-api-error": "The external API reported an error.",
+	"swsbasebridge-wikidata-registration-missing": "No Wikidata sitelink was found for this Wikipedia title.",
+	"swsbasebridge-wikidata-registration-ambiguous": "The external response did not contain a unique Q-ID.",
+	"swsbasebridge-wikidata-registration-invalid-smw-property": "Invalid SMW property name for the Wikidata ID."
 }
