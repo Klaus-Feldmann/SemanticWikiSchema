@@ -829,5 +829,10 @@
 	"sws-classifications-empty": "Keine Einträge gefunden.",
 	"sws-classifications-invalid": "Ungültiger Einordnungsname oder Wert.",
 	"sws-classifications-first": "Erste Seite",
-	"sws-classifications-next": "Weitere Seiten"
+	"sws-classifications-next": "Weitere Seiten",
+	"sws-set-node-syntax": "Verwende #sws-set-node mit genau einem Feldnamen ohne Wertangabe.",
+	"sws-schema-node-field": "Als Knotenzusatz anzeigen",
+	"sws-schema-node-name": "Knotenzusatz",
+	"sws-schema-node-none": "Keine Auswahl",
+	"sws-schema-node-field-invalid": "Wähle für den Knotenzusatz ein vorhandenes Feld mit geeignetem Feldtyp oder „Keine Auswahl“."
 }

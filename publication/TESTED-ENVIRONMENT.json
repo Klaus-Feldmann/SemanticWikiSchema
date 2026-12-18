@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-18",
   "MediaWiki": "1.47.0",
   "PHP": "8.5.12",
-  "SWS": "0.9.0",
+  "SWS": "1.0.0",
   "SchemaBaseBridge": "0.21.4",
   "parser": "Parsoid",
   "skin": "Vector 2022",
   "Fuseki": "5.3.0",
-  "runtimeEvidence": "Combined SQLite fixture checks for schema table metadata, Parsoid sections, Lua Wikidata and the UserAI order log. AufEinWort verified the saved Schema:12 table using UserAI 0.4.5.",
-  "freshInstallerEvidence": "Composer helper tests and isolated MediaWiki upgrade. No live clean installation."
+  "runtimeEvidence": "AufEinWort production: 1.0.0 installed, schema selector and exclusion of unsuitable field types visually accepted by operator; node supplements and fallback previously verified on 0.10.0-beta.1 with text-link patch. 3870 frontend tests passed.",
+  "freshInstallerEvidence": "Composer archive/repository staging and inspection; no live clean installation."
 }

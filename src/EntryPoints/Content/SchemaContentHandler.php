@@ -15,6 +15,7 @@ use MediaWiki\Parser\ParserOutput;
 use AEWI\SWS\Domain\Schema\DependentSubjectSchemaRules;
 use AEWI\SWS\Domain\Schema\PropertyNameRules;
 use AEWI\SWS\Domain\Schema\Schema;
+use AEWI\SWS\Domain\Schema\NodeFieldEligibility;
 use AEWI\SWS\Domain\Schema\SchemaName;
 use AEWI\SWS\SWSExtension;
 use AEWI\SWS\Persistence\MediaWiki\SchemaContentValidator;
@@ -64,6 +65,10 @@ class SchemaContentHandler extends JsonContentHandler {
 		if ( $status->isOK() ) {
 			try {
 				$new = json_decode( $content->getText(), true, 512, JSON_THROW_ON_ERROR );
+				if ( !NodeFieldEligibility::isSelectionValid( $new ) ) {
+					$status->fatal( 'sws-schema-node-field-invalid' );
+					return $status;
+				}
 				if ( isset( $new['tablePage'] ) ) {
 					$tablePage = trim( $new['tablePage'] );
 					$tableTitle = Title::newFromText( $tablePage );

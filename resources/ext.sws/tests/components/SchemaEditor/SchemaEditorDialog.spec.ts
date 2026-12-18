@@ -12,7 +12,9 @@ import CloseConfirmationDialog from '@/components/common/CloseConfirmationDialog
 import RelationAttributesEditor from '@/components/SchemaEditor/Property/RelationAttributesEditor.vue';
 import TargetSchemasInput from '@/components/SchemaEditor/Property/TargetSchemasInput.vue';
 import SchemaCreatorDialog from '@/components/SchemaCreator/SchemaCreatorDialog.vue';
-import { CdxDialog } from '@wikimedia/codex';
+import NodeFieldSelector from '@/components/SchemaEditor/NodeFieldSelector.vue';
+import { newTextProperty } from '@/domain/propertyTypes/Text';
+import { CdxDialog, CdxSelect } from '@wikimedia/codex';
 import { Schema } from '@/domain/Schema.ts';
 import { PropertyDefinitionList } from '@/domain/PropertyDefinitionList.ts';
 import { newRelationProperty, RelationProperty } from '@/domain/propertyTypes/Relation';
@@ -118,7 +120,10 @@ describe( 'SchemaEditorDialog', () => {
 			const propertyEditor = wrapper.getComponent( SchemaEditor ).element;
 
 			expect( Array.from( body.children ) ).toEqual( [ settings, propertyEditor ] );
-			expect( settings.querySelector( ':scope > .cdx-field input' ) ).not.toBeNull();
+			expect( settings.querySelector( '.ext-sws-schema-editor-dialog__schema-fields > .cdx-field input' ) ).not.toBeNull();
+			expect( wrapper.getComponent( NodeFieldSelector ).element.parentElement ).toBe(
+				settings.querySelector( '.ext-sws-schema-editor-dialog__schema-fields' )
+			);
 		} );
 
 		it( 'blocks clearing every schema label', async () => {
@@ -135,6 +140,33 @@ describe( 'SchemaEditorDialog', () => {
 			await wrapper.setProps( { open: true } );
 			expect( wrapper.findComponent( IdentityEditor ).props( 'modelValue' ).labels ).toEqual( terms.labels );
 		} );
+	} );
+
+	it( 'displays the stored key, saves a changed selection, and permits clearing it', async () => {
+		const initial = newSchema( { properties: new PropertyDefinitionList( [
+			newTextProperty( { name: 'Klassenzuordnung' } ),
+			newTextProperty( { name: 'Sprachstufe' } ),
+		] ) } ).withNodeField( 'Klassenzuordnung' );
+		const wrapper = mount( SchemaEditorDialog, {
+			props: { initialSchema: initial, open: true, onSave },
+			global: { mocks: { $i18n }, stubs: { SummaryAction: SummaryActionStub,
+				PropertyList: true, PropertyDefinitionEditor: { template: '<div />', methods: {
+					unparseableInputMessage: () => null,
+				} } } },
+		} );
+		const selector = wrapper.getComponent( NodeFieldSelector );
+		const select = selector.getComponent( CdxSelect );
+		expect( select.props( 'selected' ) ).toBe( 'Klassenzuordnung' );
+		expect( selector.text() ).toContain( 'sws-schema-node-name' );
+		expect( select.props( 'menuItems' ).map( item => item.value ) ).toEqual( [ 0, 'Klassenzuordnung', 'Sprachstufe' ] );
+		await select.vm.$emit( 'update:selected', 'Sprachstufe' );
+		expect( select.props( 'selected' ) ).toBe( 'Sprachstufe' );
+		await wrapper.getComponent( SummaryAction ).vm.$emit( 'save', 'Select' );
+		await flushPromises();
+		expect( onSave.mock.calls[ 0 ][ 0 ].getNodeField() ).toBe( 'Sprachstufe' );
+		await select.vm.$emit( 'update:selected', 0 );
+		expect( select.props( 'selected' ) ).toBe( 0 );
+		wrapper.unmount();
 	} );
 
 	describe( 'Save button', () => {
@@ -427,7 +459,7 @@ describe( 'SchemaEditorDialog', () => {
 				const update = ( attributes: Partial<RelationProperty> ): void => {
 					property.value = { ...property.value, ...attributes };
 				};
-				return { property, update };
+				return { property, update, getSchema: () => mockSchema };
 			},
 			template: '<RelationAttributesEditor :property="property" @update:property="update" />',
 		};

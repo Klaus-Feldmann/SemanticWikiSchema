@@ -118,6 +118,52 @@ describe( 'SchemaEditor', () => {
 		} );
 	} );
 
+	it( 'maintains the node field by technical key through selection, rename and deletion', async () => {
+		const initial = newSchema( { properties: new PropertyDefinitionList( [
+			newTextProperty( { name: 'Alt' } ), newTextProperty( { name: 'Andere' } ),
+		] ) } );
+		const wrapper = createWrapper( initial );
+		const editor = wrapper.vm as unknown as SchemaEditorExposes;
+		editor.setNodeField( 'Alt' );
+		expect( editor.getSchema().getNodeField() ).toBe( 'Alt' );
+		editor.setNodeField( 'Nicht vorhanden' );
+		expect( editor.getSchema().getNodeField() ).toBe( 'Alt' );
+		await wrapper.findComponent( { name: 'PropertyDefinitionEditor' } ).vm.$emit(
+			'update:property-definition', newTextProperty( { name: 'Neu' } )
+		);
+		expect( editor.getSchema().getNodeField() ).toBe( 'Neu' );
+		await wrapper.findComponent( { name: 'PropertyList' } ).vm.$emit( 'propertyDeleted', new PropertyName( 'Neu' ) );
+		expect( editor.getSchema().getNodeField() ).toBeNull();
+	} );
+
+	it( 'rejects excluded node fields and clears a selected field converted to a template', async () => {
+		const original = newTextProperty( { name: 'Wert' } );
+		const template = { ...newTextProperty( { name: 'Vorlage' } ), type: 'wikitext' };
+		const initial = newSchema( { properties: new PropertyDefinitionList( [ original, template ] ) } );
+		const wrapper = createWrapper( initial );
+		const editor = wrapper.vm as unknown as SchemaEditorExposes;
+		editor.setNodeField( 'Vorlage' );
+		expect( editor.getSchema().getNodeField() ).toBeNull();
+		editor.setNodeField( 'Wert' );
+		await wrapper.findComponent( { name: 'PropertyDefinitionEditor' } ).vm.$emit(
+			'update:property-definition', { ...original, type: 'wikitext' }
+		);
+		expect( editor.getSchema().getNodeField() ).toBeNull();
+		wrapper.unmount();
+	} );
+
+	it( 'blocks saving a previously invalid selection until it is cleared', () => {
+		const initial = newSchema( { properties: new PropertyDefinitionList( [
+			{ ...newTextProperty( { name: 'Vorlage' } ), type: 'wikitext' },
+		] ) } ).withNodeField( 'Vorlage' );
+		const wrapper = createWrapper( initial );
+		const editor = wrapper.vm as unknown as SchemaEditorExposes;
+		expect( editor.saveBlocker()?.message ).toBe( 'sws-schema-node-field-invalid' );
+		editor.setNodeField( null );
+		expect( editor.saveBlocker() ).toBeNull();
+		wrapper.unmount();
+	} );
+
 	it( 'D8 records only the original and final key, and preserves history through reordering', async () => {
 		const initial = newSchema( { properties: new PropertyDefinitionList( [ newTextProperty( { name: 'Alt' } ), newTextProperty( { name: 'Andere' } ) ] ) } ).withFieldKeyChanges( [ { 'Früher': 'Alt' } ] );
 		const wrapper = createWrapper( initial );

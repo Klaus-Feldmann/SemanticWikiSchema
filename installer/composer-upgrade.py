@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage a Composer configuration for the SemanticWikiSchema 0.9.0 distribution."""
+"""Stage a Composer configuration for the SemanticWikiSchema 1.0.0 distribution."""
 import argparse
 import hashlib
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 NAME = 'aufeinwort/semantic-wikischema'
-VERSION = '0.9.0'
+VERSION = '1.0.0'
 DIST = Path(__file__).with_name(f'SemanticWikiSchema-{VERSION}-dist.zip')
 
 
@@ -42,13 +42,13 @@ def prepare(local, archive, first_install=False):
     new_repository = {'type': 'package', 'only': [NAME], 'package': package}
     repositories = local.get('repositories', [])
     if isinstance(repositories, list):
-        local['repositories'] = [entry for entry in repositories if not sws_repository(entry)] + [new_repository]
+        local['repositories'] = [new_repository] + [entry for entry in repositories if not sws_repository(entry)]
     elif isinstance(repositories, dict):
         key = 'sws-release-' + VERSION.replace('.', '-')
         if key in repositories and not sws_repository(repositories[key]):
             raise ValueError(f'Repository name already in use: {key}')
-        local['repositories'] = {name: entry for name, entry in repositories.items()
-                                 if not sws_repository(entry)} | {key: new_repository}
+        local['repositories'] = {key: new_repository} | {name: entry for name, entry in repositories.items()
+                                 if not sws_repository(entry)}
     else:
         raise ValueError('Expected repositories as an array or object.')
     local['require'][NAME] = VERSION

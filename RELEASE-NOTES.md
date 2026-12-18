@@ -1,3 +1,22 @@
+# SemanticWikiSchema 1.0.0
+
+- The node supplement selector offers eligible field types only; invalid assignments are also rejected on save.
+- The node supplement is a dedicated schema setting beside the table page, visible when opening the schema editor. Select an exact field key or clear the selection.
+- Customize its label with `MediaWiki:Sws-schema-node-name`.
+- Retains the existing `nodeField` schema property and independent integrations. No database migration or new dependency.
+- Installed in the AufEinWort production wiki (MediaWiki 1.47.0); schema editor and eligible-field filter accepted by the operator. 3,870 automated frontend tests passed.
+
+[Composer upgrade](docs/operations/upgrade-1.0.0.md)
+
+# SemanticWikiSchema 0.10.0
+
+- Optional Class node supplement from a selected field of the main entity; direct page classification fallback via `#sws-set-node` and `#sws-set`.
+- Text field supplements honor value linking, target namespace and source-target preferences. Empty values produce no supplement.
+- SWS remains independent of Class and User AI. No database schema change relative to 0.10.0-beta.1.
+- Rebuild a managed page whose stored fallback selector is missing with `SemanticWikiSchema:RebuildData --page PAGE_ID`.
+
+[Composer upgrade](docs/operations/upgrade-0.10.0.md)
+
 # SemanticWikiSchema 0.9.0
 
 - **Saved table pages.** Set an optional table page on a schema. The schema and its entities link to the page, and User AI can discover and query it.

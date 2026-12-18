@@ -23,10 +23,18 @@ export class Schema {
 		private readonly importOrigin: Record<string, unknown> | null = null,
 		private readonly fieldKeyChanges: readonly Readonly<Record<string, string>>[] = [],
 		private readonly tablePage: string | null = null,
+		private readonly nodeField: string | null = null,
 	) {
 		if ( id !== null && ( !/^S[1-9][0-9]{0,17}$/.test( id ) || id !== name || identity === null ) ) {
 			throw new Error( 'Schema ID, page key and identity metadata must agree' );
 		}
+	}
+
+	public getNodeField(): string | null { return this.nodeField; }
+
+	public withNodeField( nodeField: string | null ): Schema {
+		return new Schema( this.name, this.description, this.properties, this.subjectsDependent,
+			this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage, nodeField );
 	}
 
 	public getTablePage(): string | null {
@@ -35,12 +43,12 @@ export class Schema {
 
 	public withTablePage( tablePage: string | null ): Schema {
 		return new Schema( this.name, this.description, this.properties, this.subjectsDependent,
-			this.identity, this.id, this.importOrigin, this.fieldKeyChanges, tablePage );
+			this.identity, this.id, this.importOrigin, this.fieldKeyChanges, tablePage, this.nodeField );
 	}
 
 	public getFieldKeyChanges(): readonly Readonly<Record<string, string>>[] { return this.fieldKeyChanges; }
 	public withFieldKeyChanges( changes: readonly Readonly<Record<string, string>>[] ): Schema {
-		return new Schema( this.name, this.description, this.properties, this.subjectsDependent, this.identity, this.id, this.importOrigin, changes, this.tablePage );
+		return new Schema( this.name, this.description, this.properties, this.subjectsDependent, this.identity, this.id, this.importOrigin, changes, this.tablePage, this.nodeField );
 	}
 
 	public getImportOrigin(): Record<string, unknown> | null {
@@ -64,17 +72,18 @@ export class Schema {
 	}
 
 	public withIdentity( identity: LocalizedIdentity | null ): Schema {
-		return new Schema( this.name, this.description, this.properties, this.subjectsDependent, identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage );
+		return new Schema( this.name, this.description, this.properties, this.subjectsDependent, identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage, this.nodeField );
 	}
 
 	public withPropertyDefinitions( properties: PropertyDefinitionList ): Schema {
-		return new Schema( this.name, this.description, properties, this.subjectsDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage );
+		return new Schema( this.name, this.description, properties, this.subjectsDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage, this.nodeField );
 	}
 
 	public asNew( label: string ): Schema {
 		const language = typeof mw === 'undefined' ? 'en' : mw.config?.get( 'wgContentLanguage' ) || 'en';
 		return new Schema( label, this.getDescription(), this.properties, this.subjectsDependent,
-			{ identityLanguage: language, labels: { [ language ]: label }, descriptions: { [ language ]: this.getDescription() } } );
+			{ identityLanguage: language, labels: { [ language ]: label }, descriptions: { [ language ]: this.getDescription() } },
+			null, null, [], null, this.nodeField );
 	}
 
 	public getName(): SchemaName {
@@ -105,15 +114,15 @@ export class Schema {
 	}
 
 	public withName( name: SchemaName ): Schema {
-		return new Schema( name, this.description, this.properties, this.subjectsDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage );
+		return new Schema( name, this.description, this.properties, this.subjectsDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage, this.nodeField );
 	}
 
 	public withDescription( description: string ): Schema {
-		return new Schema( this.name, description, this.properties, this.subjectsDependent, this.identity === null ? null : { ...this.identity, descriptions: { ...this.identity.descriptions, [ this.identity.identityLanguage ]: description } }, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage );
+		return new Schema( this.name, description, this.properties, this.subjectsDependent, this.identity === null ? null : { ...this.identity, descriptions: { ...this.identity.descriptions, [ this.identity.identityLanguage ]: description } }, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage, this.nodeField );
 	}
 
 	public withSubjectsAreDependent( subjectsAreDependent: boolean ): Schema {
-		return new Schema( this.name, this.description, this.properties, subjectsAreDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage );
+		return new Schema( this.name, this.description, this.properties, subjectsAreDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage, this.nodeField );
 	}
 
 	public withAddedPropertyDefinition( property: PropertyDefinition ): Schema {
@@ -121,7 +130,7 @@ export class Schema {
 			this.name,
 			this.description,
 			new PropertyDefinitionList( [ ...this.properties, property ] ),
-			this.subjectsDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage,
+			this.subjectsDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage, this.nodeField,
 		);
 	}
 
@@ -130,7 +139,7 @@ export class Schema {
 			this.name,
 			this.description,
 			this.properties.reordered( names ),
-			this.subjectsDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage,
+			this.subjectsDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage, this.nodeField,
 		);
 	}
 
@@ -140,6 +149,7 @@ export class Schema {
 			this.description,
 			this.properties.withoutNames( [ propertyName ] ),
 			this.subjectsDependent, this.identity, this.id, this.importOrigin, this.fieldKeyChanges, this.tablePage,
+			this.nodeField === propertyName.toString() ? null : this.nodeField,
 		);
 	}
 

@@ -621,5 +621,10 @@
 	"sws-table-sort-asc": "Accessible label for a table sort button. $1 is the column heading.",
 	"sws-table-sort-desc": "Accessible label for a descending table sort button. $1 is the column heading.",
 	"sws-table-order-limit": "Error shown when the complete table sort exceeds the work limit.",
-	"sws-table-show-filter-column": "Checkbox label for showing the column corresponding to the current filtered field value."
+	"sws-table-show-filter-column": "Checkbox label for showing the column corresponding to the current filtered field value.",
+	"sws-set-node-syntax": "Syntax error for the fallback node-field selection parser function.",
+	"sws-schema-node-field": "Checkbox in schema editor to select one field for display in a classification tree node.",
+	"sws-schema-node-name": "Label of the schema-level field selector for the classification tree node supplement.",
+	"sws-schema-node-none": "Option to clear the selected node supplement field.",
+	"sws-schema-node-field-invalid": "Schema validation error for an invalid selected node field."
 }

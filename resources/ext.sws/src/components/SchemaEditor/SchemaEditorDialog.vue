@@ -60,14 +60,17 @@
 					:model-value="identity"
 					@update:model-value="identity = $event; markChanged()" />
 
-				<CdxField
-					:optional="true"
-					:status="tablePageValid ? 'default' : 'error'"
-					:messages="tablePageMessages"
-				>
-					<template #label>{{ $i18n( 'sws-schema-table-page' ).text() }}</template>
-					<CdxTextInput v-model="tablePage" />
-				</CdxField>
+				<div class="ext-sws-schema-editor-dialog__schema-fields">
+					<CdxField
+						:optional="true"
+						:status="tablePageValid ? 'default' : 'error'"
+						:messages="tablePageMessages"
+					>
+						<template #label>{{ $i18n( 'sws-schema-table-page' ).text() }}</template>
+						<CdxTextInput v-model="tablePage" />
+					</CdxField>
+					<NodeFieldSelector :schema="draftSchema" @update:selected="schemaEditor?.setNodeField( $event )" />
+				</div>
 			</div>
 
 			<SchemaEditor
@@ -108,6 +111,7 @@
 <script setup lang="ts">
 import IdentityEditor from '@/components/common/IdentityEditor.vue';
 import SchemaEditor, { SchemaEditorExposes } from '@/components/SchemaEditor/SchemaEditor.vue';
+import NodeFieldSelector from '@/components/SchemaEditor/NodeFieldSelector.vue';
 import SummaryAction from '@/components/common/SummaryAction.vue';
 import CloseConfirmationDialog from '@/components/common/CloseConfirmationDialog.vue';
 import EditableText from '@/components/common/EditableText.vue';
@@ -136,6 +140,7 @@ const emit = defineEmits<{
 }>();
 
 const schemaEditor = ref<SchemaEditorExposes | null>( null );
+const draftSchema = computed( () => schemaEditor.value?.getSchema() ?? props.initialSchema );
 const description = ref( props.initialSchema.getDescription() );
 const identity = ref( props.initialSchema.getIdentity() );
 const tablePage = ref( props.initialSchema.getTablePage() ?? '' );
@@ -289,6 +294,13 @@ defineExpose( { hasChanged } );
 		overflow-y: auto;
 		padding-inline: @spacing-100;
 		padding-block-end: @spacing-100;
+	}
+	&__schema-fields {
+		display: grid;
+		grid-template-columns: repeat( auto-fit, minmax( min( 100%, 16rem ), 1fr ) );
+		gap: @spacing-100;
+		align-items: start;
+		> .cdx-field { margin: 0; min-width: 0; }
 	}
 
 	&__dependence {

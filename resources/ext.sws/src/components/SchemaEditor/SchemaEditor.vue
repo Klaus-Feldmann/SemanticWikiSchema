@@ -58,6 +58,7 @@
 <script setup lang="ts">
 import { PropertyDefinition, PropertyName } from '@/domain/PropertyDefinition';
 import { Schema } from '@/domain/Schema.ts';
+import { isNodeFieldEligible, isNodeFieldTypeEligible } from '@/domain/nodeFieldEligibility';
 import { ComponentPublicInstance, computed, provide, ref, watch } from 'vue';
 import PropertyList from '@/components/SchemaEditor/PropertyList.vue';
 import PropertyDefinitionEditor, { type PropertyDefinitionEditorExposes } from '@/components/SchemaEditor/PropertyDefinitionEditor.vue';
@@ -255,6 +256,13 @@ function onPropertyReordered( names: PropertyName[] ): void {
 	emit( 'change' );
 }
 
+function setNodeField( key: string | null ): void {
+	if ( ( key === null || isNodeFieldEligible( currentSchema.value, key ) ) && key !== currentSchema.value.getNodeField() ) {
+		currentSchema.value = currentSchema.value.withNodeField( key );
+		emit( 'change' );
+	}
+}
+
 function onPropertyUpdated( updatedProperty: PropertyDefinition ): void {
 	const prior = selectedPropertyName.value;
 	const next = updatedProperty.name.toString();
@@ -263,7 +271,9 @@ function onPropertyUpdated( updatedProperty: PropertyDefinition ): void {
 		originalKeys.delete( prior );
 		if ( original !== undefined ) { originalKeys.set( next, original ); }
 	}
+	const wasNodeField = prior !== undefined && currentSchema.value.getNodeField() === prior;
 	currentSchema.value = buildUpdatedSchema( updatedProperty );
+	if ( wasNodeField ) { currentSchema.value = currentSchema.value.withNodeField( isNodeFieldTypeEligible( updatedProperty.type ) ? next : null ); }
 
 	selectedPropertyName.value = updatedProperty.name.toString();
 	emit( 'change' );
@@ -294,6 +304,7 @@ function replacePropertyDefinition( updatedProperty: PropertyDefinition ): Prope
 
 export interface SchemaEditorExposes {
 	getSchema: () => Schema;
+	setNodeField: ( key: string | null ) => void;
 	saveBlocker: () => SaveBlocker | null;
 	revealErrors: () => void;
 }
@@ -302,7 +313,13 @@ export interface SchemaEditorExposes {
  * The first reason the save must not proceed, or null. Unparseable text comes first: the
  * user is looking at the field holding it.
  */
-const saveBlocker = (): SaveBlocker | null => unparseableInput() ?? invalidPropertyName() ?? incompleteProperty();
+const saveBlocker = (): SaveBlocker | null => unparseableInput() ?? invalidPropertyName() ?? invalidNodeField() ?? incompleteProperty();
+
+const invalidNodeField = (): SaveBlocker | null => {
+	const key = currentSchema.value.getNodeField();
+	return key !== null && !isNodeFieldEligible( currentSchema.value, key ) ?
+		{ propertyName: key, message: mw.message( 'sws-schema-node-field-invalid' ).text() } : null;
+};
 
 /**
  * The property with a field showing text that getSchema() leaves out. Only the
@@ -357,6 +374,7 @@ const revealErrors = (): void => {
 };
 
 defineExpose<SchemaEditorExposes>( {
+	setNodeField,
 	getSchema: function(): Schema {
 		const current = currentSchema.value as Schema;
 		const changes = Object.fromEntries( [ ...current.getPropertyDefinitions() ].flatMap( property => {

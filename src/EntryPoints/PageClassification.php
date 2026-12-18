@@ -78,7 +78,8 @@ final class PageClassification {
 			}
 			$output = $update->getParserOutput();
 			foreach ( $output->getPageProperties() as $name => $value ) {
-				if ( str_starts_with( $name, self::PREFIX ) && $name !== self::REVISION ) {
+				if ( ( str_starts_with( $name, self::PREFIX ) && $name !== self::REVISION ) ||
+					str_starts_with( $name, SWSSetNodeParserFunction::PREFIX ) ) {
 					$output->setUnsortedPageProperty( self::REVISION, (string)$renderedRevision->getRevision()->getId() );
 					break;
 				}

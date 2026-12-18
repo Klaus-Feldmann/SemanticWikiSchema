@@ -829,5 +829,10 @@
 	"sws-classifications-empty": "No entries found.",
 	"sws-classifications-invalid": "Invalid classification name or value.",
 	"sws-classifications-first": "First page",
-	"sws-classifications-next": "More pages"
+	"sws-classifications-next": "More pages",
+	"sws-set-node-syntax": "Use #sws-set-node with exactly one field name and no value.",
+	"sws-schema-node-field": "Show as node supplement",
+	"sws-schema-node-name": "Node supplement",
+	"sws-schema-node-none": "None",
+	"sws-schema-node-field-invalid": "Select an existing field of an eligible type for the node supplement, or select None."
 }

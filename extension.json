@@ -2,7 +2,7 @@
 	"name": "SemanticWikiSchema",
 	"type": "semantic",
 	"namemsg": "sws-name",
-	"version": "0.9.0",
+	"version": "1.0.0",
 	"author": "Softwaredesign und Weiterentwicklung des Forks: [https://aufeinwort.info/ Klaus Feldmann / AufEinWort], Programmierung: ChatGPT/Sophos. Basiert auf [https://neowiki.ai NeoWiki] von [https://professional.wiki/ Professional Wiki], [https://www.entropywins.wtf/mediawiki Jeroen De Dauw], Morne Alberts, [https://www.mediawiki.org/wiki/User:Alistair3149 Alistair3149] und [https://github.com/ProfessionalWiki/NeoWiki/graphs/contributors?all=1 weiteren Mitwirkenden].",
 	"url": "https://github.com/Klaus-Feldmann/SemanticWikiSchema",
 	"license-name": "GPL-2.0-or-later",
@@ -37,6 +37,7 @@
 		}
 	],
 	"Hooks": {
+		"ClassNodeSupplements": "AEWI\\SWS\\EntryPoints\\ClassNodeSupplements::onClassNodeSupplements",
 		"ExtensionTypes": "AEWI\\SWS\\EntryPoints\\SWSHooks::onExtensionTypes",
 		"RestCheckCanExecute": "AEWI\\SWS\\EntryPoints\\REST\\BrowserSessionAccess::onRestCheckCanExecute",
 		"MediaWikiServices": [
@@ -1019,6 +1020,9 @@
 				"sws-schema-editor-subject-label-help",
 				"sws-schema-editor-optional-property-type",
 				"sws-schema-table-page",
+				"sws-schema-node-name",
+				"sws-schema-node-none",
+				"sws-schema-node-field-invalid",
 				"sws-schema-table-page-invalid",
 				"sws-schema-table-link",
 				"sws-schema-editor-description",

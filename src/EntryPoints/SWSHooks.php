@@ -599,6 +599,7 @@ class SWSHooks {
 	public static function onParserFirstCallInit( Parser $parser ): void {
 		$parser->setFunctionHook( 'sws_table', SchemaTableParserFunction::render( ... ) );
 		$parser->setFunctionHook( 'sws_set', SWSSetParserFunction::render( ... ) );
+		$parser->setFunctionHook( 'sws_set_node', SWSSetNodeParserFunction::render( ... ) );
 		$parser->setFunctionHook( 'sws_field', SchemaTableParserFunction::renderField( ... ) );
 
 		$neo4jPlugin = SWSExtension::getInstance()->getNeo4jPlugin();

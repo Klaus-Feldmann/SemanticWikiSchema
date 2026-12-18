@@ -88,6 +88,11 @@
 		"description": {
 			"type": "string"
 		},
+		"nodeField": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 255
+		},
 		"tablePage": {
 			"type": "string",
 			"minLength": 1,

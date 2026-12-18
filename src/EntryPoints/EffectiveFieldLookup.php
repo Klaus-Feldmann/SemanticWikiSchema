@@ -18,8 +18,9 @@ final class EffectiveFieldLookup {
 	private array $readers = [];
 
 	public function __construct( private readonly IContextSource $context, private readonly ?PageDependencyRecorder $dependencies = null,
-		private readonly ?\Closure $relationLabel = null, private readonly ?\Closure $canonicalId = null ) {
-		$this->published = new PublishedSubjectsLookup( $context );
+		private readonly ?\Closure $relationLabel = null, private readonly ?\Closure $canonicalId = null,
+		?PublishedSubjectsLookup $published = null ) {
+		$this->published = $published ?? new PublishedSubjectsLookup( $context );
 	}
 
 	public function read( Title $currentTitle, array $options = [] ): array {

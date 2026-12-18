@@ -40,12 +40,54 @@ final class ClassificationLookup {
 		$db = MediaWikiServices::getInstance()->getConnectionProvider()->getPrimaryDatabase();
 		return $db->newSelectQueryBuilder()
 			->select( [ 'page_id', 'page_namespace', 'page_title', 'page_latest', 'rev_deleted',
-				'indexed_revision' => 'stamp.pp_value', 'value' => 'pair.pp_value' ] )
+				'indexed_revision' => 'stamp.pp_value', 'value' => 'pair.pp_value', 'property' => 'pair.pp_propname' ] )
 			->from( 'page_props', 'pair' )
 			->join( 'page', null, 'page_id = pair.pp_page' )
 			->join( 'revision', null, 'rev_id = page_latest' )
 			->join( 'page_props', 'stamp', [ 'stamp.pp_page = page_id', 'stamp.pp_propname' => PageClassification::REVISION ] )
 			->caller( __METHOD__ );
+	}
+
+	/** Read fallback selectors and matching stored values for the requested pages only. */
+	public function nodeValues( array $pageIds, Authority $authority, float $deadline ): array {
+		if ( !$pageIds ) { return []; }
+		$db = MediaWikiServices::getInstance()->getConnectionProvider()->getPrimaryDatabase();
+		$selected = [];
+		foreach ( self::query()->where( [ 'page_id' => $pageIds,
+			$db->expr( 'pair.pp_propname', 'LIKE', new LikeValue( SWSSetNodeParserFunction::PREFIX, $db->anyString() ) ) ] )
+			->fetchResultSet() as $row ) {
+			if ( microtime( true ) >= $deadline ) { throw new \RuntimeException( 'Node lookup deadline reached' ); }
+			if ( self::readableTitle( $row, $authority ) !== null ) {
+				$selected[(int)$row->page_id][$row->value] = true;
+			}
+		}
+		// More than one distinct declaration is ambiguous; no arbitrary winner.
+		$keys = [];
+		foreach ( $selected as $id => $fields ) {
+			if ( count( $fields ) === 1 ) { $keys[$id] = (string)array_key_first( $fields ); }
+		}
+		if ( !$keys ) { return []; }
+		$types = ( new ClassificationTypeStore() )->load( true );
+		$language = MediaWikiServices::getInstance()->getContentLanguage();
+		$values = [];
+		foreach ( self::query()->where( [ 'page_id' => array_keys( $keys ),
+			$db->expr( 'pair.pp_propname', 'LIKE', new LikeValue( PageClassification::PREFIX, $db->anyString() ) ) ] )
+			->fetchResultSet() as $row ) {
+			if ( microtime( true ) >= $deadline ) { throw new \RuntimeException( 'Node lookup deadline reached' ); }
+			$pair = json_decode( $row->value, true );
+			$id = (int)$row->page_id;
+			if ( !is_array( $pair ) || count( $pair ) !== 2 || $pair[0] !== $keys[$id] ||
+				!is_string( $pair[1] ?? null ) || self::readableTitle( $row, $authority ) === null ) { continue; }
+			$type = $types[$pair[0]] ?? 'text';
+			$value = new ClassificationValue( $type, $pair[1] );
+			if ( $value->sortKey === null ) { continue; }
+			if ( $type === 'page' ) {
+				$target = Title::newFromText( (string)$value->sortKey );
+				if ( !$target || !$authority->authorizeRead( 'read', $target ) ) { continue; }
+			}
+			$values[$id][] = [ 'text' => $value->label( $language ), 'url' => $value->url( $pair[0] ) ];
+		}
+		return $values;
 	}
 
 	/** @return array<string|int,int> Distinct visible pages by name, or by value of the given name. */

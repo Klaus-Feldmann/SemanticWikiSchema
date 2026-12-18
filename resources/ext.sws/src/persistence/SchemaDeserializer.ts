@@ -18,6 +18,7 @@ export class SchemaDeserializer {
 			schema.swsImport ?? null,
 			schema.fieldKeyChanges ?? [],
 			schema.tablePage ?? null,
+			schema.nodeField ?? null,
 		);
 	}
 

@@ -27,6 +27,8 @@
 				</template>
 			</CdxField>
 
+			<NodeFieldSelector :schema="draftSchema" @update:selected="schemaEditorRef?.setNodeField( $event )" />
+
 			<!-- Decided for the user, only dependent Subjects are worth stating: standalone is the default. -->
 			<CdxField
 				v-if="props.subjectsAreDependent === null"
@@ -80,11 +82,12 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { CdxButton, CdxCheckbox, CdxField, CdxIcon, CdxTextInput } from '@wikimedia/codex';
 import { cdxIconInfo } from '@wikimedia/codex-icons';
 import type { ValidationStatusType } from '@wikimedia/codex';
 import SchemaEditor from '@/components/SchemaEditor/SchemaEditor.vue';
+import NodeFieldSelector from '@/components/SchemaEditor/NodeFieldSelector.vue';
 import type { SchemaEditorExposes } from '@/components/SchemaEditor/SchemaEditor.vue';
 import { Schema } from '@/domain/Schema.ts';
 import { PropertyDefinitionList } from '@/domain/PropertyDefinitionList.ts';
@@ -118,6 +121,7 @@ const nameError = ref( '' );
 const nameStatus = ref<ValidationStatusType>( 'default' );
 const nameInput = ref<InstanceType<typeof CdxTextInput> | null>( null );
 const schemaEditorRef = ref<SchemaEditorExposes | null>( null );
+const draftSchema = computed( () => schemaEditorRef.value?.getSchema() ?? baseSchema );
 
 // The Schema editor focuses a duplicate's first property definition; the name is the field to fill in first. A new
 // Schema is left to Codex, which focuses the name itself: focusing it sooner stops Codex returning the focus on close.

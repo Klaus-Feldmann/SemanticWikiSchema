@@ -11,5 +11,6 @@ $magicWords['en'] = [
 	'main_subject' => [ 0, 'main_subject' ],
 	'sws_value' => [ 0, 'sws-value', 'sws_value' ],
 	'sws_set' => [ 0, 'sws-set' ],
+	'sws_set_node' => [ 0, 'sws-set-node' ],
 	'create_subject' => [ 0, 'create_subject' ],
 ];

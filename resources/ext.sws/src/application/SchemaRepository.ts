@@ -13,7 +13,7 @@ export class InMemorySchemaRepository extends InMemorySchemaLookup implements Sc
 
 	public async createSchema( schema: Schema ): Promise<Schema> {
 		const id = `S${ this.schemas.size + 1 }`;
-		const created = new Schema( id, schema.getDescription(), schema.getPropertyDefinitions(), schema.subjectsAreDependent(), schema.asNew( schema.getName() ).getIdentity(), id );
+		const created = new Schema( id, schema.getDescription(), schema.getPropertyDefinitions(), schema.subjectsAreDependent(), schema.asNew( schema.getName() ).getIdentity(), id ).withNodeField( schema.getNodeField() );
 		this.schemas.set( id, created );
 		return created;
 	}

@@ -1,8 +1,8 @@
-# Semantic WikiSchema (SWS) 0.9.0
+# Semantic WikiSchema (SWS) 1.0.0
 
-Schema-based metadata and research data for MediaWiki. **SWS is an independent fork of [NeoWiki](https://neowiki.ai), not maintained or supported by Professional Wiki.**
+SWS is a standalone system for structured data entry, querying and presentation in MediaWiki. Its optional integrations with Class and User AI (UAI) extend its capabilities without introducing mutual dependencies. **SWS is an independent fork of [NeoWiki](https://neowiki.ai), not maintained or supported by Professional Wiki.**
 
-[Installation](publication/INSTALLATION.md) · [Composer upgrade](docs/operations/upgrade-0.9.0.md) · [Release notes](RELEASE-NOTES.md)
+[Installation](publication/INSTALLATION.md) · [Composer upgrade](docs/operations/upgrade-1.0.0.md) · [Release notes](RELEASE-NOTES.md)
 
 ## What this version provides
 
@@ -13,13 +13,14 @@ Schema-based metadata and research data for MediaWiki. **SWS is an independent f
 - A local entity store for configured Wikidata/Wikibase values. `store` is the default; the previous cached resolution is available as `cache`. Own SWS labels and entered values have precedence over imported labels and values.
 - Optional automatic Semantic MediaWiki annotations and direct SWS queries from Wikitext and Lua.
 - A bundled Graph Explorer with the current schema IDs and labels, linked entity cards, images and source identities. It requires a separately configured SPARQL service.
+- Optional node supplements for Class hierarchies and native category hierarchies rendered by Class.
 - JSON/RDF exports and [optional User AI (UAI) integration](docs/operations/install/integrations.md#user-ai-uai).
 
 A source binding makes data available only when the associated entity, property and usable source response exist. SWS does not infer missing research facts.
 
 ## Installation and upgrade
 
-Use the [first-installation guide](docs/operations/install/README.md) for a new SWS installation or the [upgrade guide](docs/operations/upgrade-0.9.0.md) for an existing one. Built browser assets are included. Stop persistent PHP/job processes before replacing the extension and restart them afterward.
+Use the [first-installation guide](docs/operations/install/README.md) for a new SWS installation or the [upgrade guide](docs/operations/upgrade-1.0.0.md) for an existing one. Built browser assets are included. Stop persistent PHP/job processes before replacing the extension and restart them afterward.
 
 ## Documentation and support
 

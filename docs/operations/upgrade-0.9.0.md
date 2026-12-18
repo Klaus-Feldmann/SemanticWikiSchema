@@ -20,8 +20,6 @@ php maintenance/run.php update
 php maintenance/run.php rebuildLocalisationCache --force
 ```
 
-Falls Composer eine aus einem Archiv installierte MediaWiki-Version als `1.0.0+no-version-set` meldet, den Composer-Befehl mit der tatsächlichen MediaWiki-Version ausführen. Für MediaWiki 1.47.0 lautet die Umgebungsvariable `COMPOSER_ROOT_VERSION=1.47.0`.
-
 Bei einer vorab installierten Fassung mit derselben Versionsnummer kann ein erneutes Installieren des Pakets aus dem aktualisierten Lockfile erforderlich sein:
 
 ```sh

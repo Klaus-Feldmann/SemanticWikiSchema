@@ -1,3 +1,25 @@
+# SemanticWikiSchema 1.0.0
+
+- Die Knotenzusatz-Auswahl bietet nur geeignete Feldtypen an; unzulässige Zuordnungen werden auch beim Speichern abgefangen.
+- Knotenzusatz als eigene Schemaeinstellung neben der Tabellenseite, sichtbar beim Öffnen des Schemaeditors. Auswahl anhand der technischen Feldkennung; „Keine Auswahl“ entfernt die Zuordnung.
+- Die Benennung lässt sich über `MediaWiki:Sws-schema-node-name` ändern.
+- Die vorhandene Schemaeigenschaft `nodeField` bleibt unverändert. Kein Datenbankumbau, keine neue Abhängigkeit.
+- In der Produktionsumgebung AufEinWort (MediaWiki 1.47.0) installiert; Schemaeditor und Feldtypfilter durch den Betreiber sichtgeprüft. 3.870 automatisierte Frontend-Tests bestanden.
+
+[Composer-Upgrade](docs/operations/upgrade-1.0.0.md)
+
+# SemanticWikiSchema 0.10.0
+
+- Optionaler Knotenzusatz für Class: je Schema ein ausgewähltes Feld der Hauptentität.
+- Fallback mit `{{#sws-set-node:Sprachstufe}}` und unabhängigem `{{#sws-set:Sprachstufe=lat.-ahd.}}`. Leere Werte erzeugen keinen Zusatz.
+- SWS bleibt ohne Class funktionsfähig. Keine neue Datenbanktabelle.
+- Wikitext, Bilder und Relationsfelder werden in dieser ersten Fassung nicht als Knotenzusatz ausgegeben.
+- Textfeld-Knotenzusätze berücksichtigen die Verlinkungsoptionen der Felddefinition (Wertverlinkung, Namensraum und Quellenziel).
+- Die ausgelieferte Composer-Konfiguration bindet exakt 0.10.0 ein. Keine Änderungen am Datenbankschema gegenüber 0.10.0-beta.1.
+- Gezielter Neuaufbau bei einem fehlenden Fallback-Selektor auf einer Seite mit Entität: `SemanticWikiSchema:RebuildData --page SEITENID`.
+
+[Composer-Upgrade](docs/operations/upgrade-0.10.0.md)
+
 # SemanticWikiSchema 0.9.0
 
 - **Tabellenseiten.** Im Schemaeditor lässt sich eine Wikiseite mit einer gespeicherten `#sws-table`-Abfrage hinterlegen. Schema und Entitäten verlinken auf die Datentabelle. UserAI kann den Seitentitel mit `sws-get-schema` und die Tabelle mit `sws-read-table` abrufen.

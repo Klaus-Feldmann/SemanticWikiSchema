@@ -12,6 +12,7 @@ class SchemaLuaSerializer {
 	public function toLuaTable( Schema $schema ): array {
 		$result = [ 'name' => $schema->getName()->getText(),
 			...( $schema->getTablePage() === null ? [] : [ 'tablePage' => $schema->getTablePage() ] ),
+			...( $schema->getNodeField() === null ? [] : [ 'nodeField' => $schema->getNodeField() ] ),
             ...( $schema->getFieldKeyChanges() === [] ? [] : [ 'fieldKeyChanges' => $schema->getFieldKeyChanges() ] ),
             ...( $schema->getId() === null ? [] : [ 'id'=>$schema->getId()->text, 'reference'=>$schema->getReference()->toJson(), 'label'=>$schema->getIdentity()->label() ] + $schema->getIdentity()->toJson() ) ];
 
