@@ -1,6 +1,6 @@
 # Installation
 
-[Composer upgrade to 1.0.0](../docs/operations/upgrade-1.0.0.md)
+[Composer upgrade to 1.0.4](../docs/operations/upgrade-1.0.4.md)
 
 [English first-installation guide](../docs/operations/install/README.md) · [Deutsche Erstinstallation](../docs/operations/install/de/README.md)
 

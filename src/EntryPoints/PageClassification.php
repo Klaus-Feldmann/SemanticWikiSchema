@@ -4,9 +4,7 @@ declare( strict_types = 1 );
 
 namespace AEWI\SWS\EntryPoints;
 
-use MediaWiki\MediaWikiServices;
 use MediaWiki\Parser\Parser;
-use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\SpecialPage\SpecialPage;
 use WeakMap;
 use Wikimedia\Parsoid\Core\ContentMetadataCollector;
@@ -16,13 +14,6 @@ final class PageClassification {
 
 	public const PREFIX = 'sws-class-';
 	public const REVISION = 'sws-class-revision';
-
-	public static function inlineEnabled(): bool {
-		$registry = ExtensionRegistry::getInstance();
-		return !defined( 'SMW_VERSION' ) && !$registry->isLoaded( 'Semantic Media Wiki' ) && !$registry->isLoaded( 'Semantic MediaWiki' ) &&
-			!$registry->isLoaded( 'SemanticMediaWiki' ) &&
-			!MediaWikiServices::getInstance()->hasService( 'SMW.ParserDataFactory' );
-	}
 
 	public static function pair( string $name, string $value, bool $decodeEntities = true ): ?array {
 		if ( $decodeEntities ) {
@@ -88,7 +79,7 @@ final class PageClassification {
 	}
 
 	public static function onInternalParseBeforeLinks( Parser $parser, string &$text, $stripState ): void {
-		if ( !self::inlineEnabled() || !$parser->getTitle()->canExist() || $parser->getOptions()->isMessage() ) {
+		if ( !$parser->getTitle()->canExist() || $parser->getOptions()->isMessage() ) {
 			return;
 		}
 		$text = preg_replace_callback(

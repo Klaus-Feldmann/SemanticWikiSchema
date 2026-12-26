@@ -78,7 +78,7 @@ final class EffectiveFieldLookup {
 		}
 		$result = $this->readers[$key]->collect( $options['field'] ?? null, $options['origin'] ?? 'all', $language, $options['includeImages'] ?? false );
 		foreach ( $result['fields'] as &$field ) {
-			$field['sourceNote'] = \AEWI\SWS\Application\Semantic\FieldNoteAnnotations::sourceText( $field );
+			$field['sourceNote'] = \AEWI\SWS\Application\Semantic\FieldSourceNote::sourceText( $field );
 		}
 		unset( $field );
 		$result['subject'] += ( $subject->getIdentity()?->toJson() ?? [] );

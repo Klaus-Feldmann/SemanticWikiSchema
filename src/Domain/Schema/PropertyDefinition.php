@@ -177,8 +177,8 @@ abstract class PropertyDefinition {
 		}
 
 		$notes = $values['fieldNotes'] ?? null;
-        if ( $notes !== null && ( !is_array( $notes ) || array_diff( array_keys( $notes ), [ 'type', 'annotate' ] )
-            || !in_array( $notes['type'] ?? null, [ 'text', 'wikitext' ], true ) || !is_bool( $notes['annotate'] ?? false ) ) ) {
+        if ( $notes !== null && ( !is_array( $notes ) || array_diff( array_keys( $notes ), [ 'type' ] )
+            || !in_array( $notes['type'] ?? null, [ 'text', 'wikitext' ], true ) ) ) {
             throw new InvalidArgumentException( 'Invalid fieldNotes configuration' );
         }
         $propertyCore = new PropertyCore(

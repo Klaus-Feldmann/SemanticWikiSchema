@@ -1,4 +1,4 @@
-# SWS 0.9.0 erstmals installieren
+# SWS 1.0.4 erstmals installieren
 
 
 Für den Betreiber eines vorhandenen MediaWiki, der SWS erstmals hinzufügt. [English](../README.md).
@@ -9,4 +9,4 @@ Für den Betreiber eines vorhandenen MediaWiki, der SWS erstmals hinzufügt. [En
 4. [Datenbank, Jobs und Funktionsprüfung](pruefung.md)
 5. Optional: [Graph Explorer und Quellenanbindung](erweiterungen.md)
 
-Für vorhandene SWS-Installationen gilt die [Upgrade-Anleitung](../../upgrade-0.9.0.md). Bei einem Wechsel von NeoWiki bitte [AufEinWort kontaktieren](mailto:info@aufeinwort.info).
+Für vorhandene SWS-Installationen gilt die [Upgrade-Anleitung](../../upgrade-1.0.4.md). Bei einem Wechsel von NeoWiki bitte [AufEinWort kontaktieren](mailto:info@aufeinwort.info).

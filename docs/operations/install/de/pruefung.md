@@ -19,11 +19,11 @@ Für den Dauerbetrieb den vorhandenen Dienstmanager oder die geplante Jobausfüh
 
 Anschließend prüfen:
 
-1. `Spezial:Version` zeigt SemanticWikiSchema 0.9.0 und SchemaBaseBridge 0.21.4.
+1. `Spezial:Version` zeigt SemanticWikiSchema 1.0.4 und WikiBaseBridge 1.0.0-alpha.3 (optional).
 2. `Spezial:Schemata` lädt die Schemaliste.
 3. Ein Schema mit einem Textfeld anlegen: Die Seite erhält eine S-ID; das Label lässt sich ändern.
 4. Auf einer Testseite unter „Daten“ eine Entität anlegen und einen Wert speichern. Nach dem Neuladen bleiben E-ID und Wert erhalten.
 5. Das Schema-Label ändern und die Datenansicht erneut laden: Das geänderte Label wird ohne zweite Entität angezeigt.
-6. Bei eingerichteter Quellen-/SMW-Anbindung einen Quellenwert und die daraus erzeugte Annotation nach den Jobs prüfen.
+6. Bei eingerichteter Quellenanbindung einen Quellenwert und dessen Anzeige nach den Jobs prüfen.
 
 Kurze Entity-Links und Graph Explorer benötigen die [zusätzliche Serveranbindung](erweiterungen.md).

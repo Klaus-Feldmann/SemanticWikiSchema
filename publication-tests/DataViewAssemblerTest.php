@@ -1,6 +1,6 @@
 <?php
 use PHPUnit\Framework\TestCase;
-use SWSBaseBridge\DataViewAssembler;
+use AEWI\SWS\Integration\WikiBase\DataViewAssembler;
 use AEWI\SWS\Domain\Schema\{Schema,SchemaName,SchemaReference,PropertyDefinitions,PropertyCore,PropertyName};
 use AEWI\SWS\Domain\Schema\Property\{TextProperty,SelectProperty,SelectOption,WikitextProperty,WikitextValueProperty};
 use AEWI\SWS\Domain\Subject\{Subject,SubjectId,StatementList};

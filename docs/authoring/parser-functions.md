@@ -110,7 +110,7 @@ The default call is invisible. `show` links according to the datatype. Page and 
 their targets. Other valid values link to the matching pages. `show|nolink` renders the value as plain text. Repeated distinct values for one name are
 retained. A page may have classifications without any SWS entity or schema.
 
-When Semantic MediaWiki is disabled, SWS also reads `[[Bearbeitungsstand::Entwurf]]` from existing
+SWS also reads `[[Bearbeitungsstand::Entwurf]]` from existing
 wikitext and links the value according to its datatype. `[[Bearbeitungsstand::Entwurf|in Arbeit]]` uses the custom label.
 The classification is available after MediaWiki has updated the page's secondary data.
 

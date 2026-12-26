@@ -1,3 +1,24 @@
+# 1.0.4
+
+`CategoryReconciliation` verifies native category membership against the primary database before completing SWS processing. Missing native updates or membership mismatches trigger at most one extra native update; failure is explicit. Processing status exposes the evidence. No new category table. No migration or global rebuild is required when upgrading from 1.0.3 only. Upgrading from the previous public 1.0.0 requires schema cleanup, WBB migration where applicable and one SWS rebuild. See the [upgrade guide](docs/operations/upgrade-1.0.4.md). The direct path and repeat were verified on SQLite and MariaDB. User AI 0.6.0 provides optional upgrade diagnostics.
+
+# 1.0.3
+
+Splits the optional Wikidata source implementation into independently installed WikiBaseBridge. Schema-specific data views, property binding validation and exports remain SWS contracts.
+
+# SemanticWikiSchema 1.0.1
+
+## 1.0.2
+
+Removes SMW integration, its field-note annotation flag and old UnlinkedWikibase registration job/helper. Bundles tested SchemaBaseBridge 1.0.0-alpha.3. See [upgrade guide](docs/operations/upgrade-1.0.2.md). Older entries below are historical, not installation instructions.
+
+
+- Adds the optional `SWSGeneratedWikitext` hook after appending the generated Parsoid DOM fragment. With Class 0.3.0-alpha.2, assignments are collected in either load order.
+- No new dependencies, database changes or data migration. Standalone operation remains supported.
+- Both load orders and standalone operation tested on an isolated MediaWiki 1.47.0 installation. Production verification pending.
+
+[Composer upgrade](docs/operations/upgrade-1.0.1.md)
+
 # SemanticWikiSchema 1.0.0
 
 - The node supplement selector offers eligible field types only; invalid assignments are also rejected on save.

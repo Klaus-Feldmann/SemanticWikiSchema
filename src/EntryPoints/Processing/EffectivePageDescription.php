@@ -15,7 +15,7 @@ final class EffectivePageDescription {
  public const PROPERTY = 'sws-description';
  public const ORIGIN = 'sws-description-source';
 
- /** Lazy source read: SHORTDESC avoids any further lookup. No SMW reads and no recursive parse. */
+ /** Lazy source read: SHORTDESC avoids any further lookup. No recursive parse. */
  public static function choose( mixed $shortdesc, \Closure $identities ): ?array {
   if ( is_string($shortdesc) && trim($shortdesc) !== '' ) {
    return ['text'=>trim($shortdesc),'source'=>'shortdesc'];
@@ -34,15 +34,15 @@ final class EffectivePageDescription {
  public function apply( Title $title, ParserOutput $output, User $user ): void {
   $shortdesc=$output->getPageProperty('shortdesc');
   $selected=self::choose($shortdesc,static function()use($title,$user):array {
-   if (!class_exists(\SWSBaseBridge\DataViewLookup::class)) { return []; }
+   if (!\AEWI\SWS\Integration\WikiBase\IntegrationHooks::available()) { return []; }
    try {
     $context=new DerivativeContext(RequestContext::getMain());$context->setUser($user);
     $language=MediaWikiServices::getInstance()->getContentLanguage()->getCode();
     // Store mode uses the current authorized processing overlay. Cache mode keeps its usual
     // cached source reads, during processing only; no source access occurs while typing.
     return SourceDataMode::usesStore()
-     ? (new \SWSBaseBridge\StoredSourceLookup($context))->identities($title,$language)
-     : (new \SWSBaseBridge\DataViewLookup($context))->readIdentities($title,$language);
+     ? (new \AEWI\SWS\Integration\WikiBase\StoredSourceLookup($context))->identities($title,$language)
+     : (new \AEWI\SWS\Integration\WikiBase\DataViewLookup($context))->readIdentities($title,$language);
    } catch (\Throwable $e) {
     if (class_exists(\MediaWiki\Logger\LoggerFactory::class)) {
      \MediaWiki\Logger\LoggerFactory::getInstance('SemanticWikiSchema')->warning('Description projection unavailable: {error}',['error'=>$e->getMessage()]);

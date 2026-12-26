@@ -98,13 +98,13 @@ class SchemaContentHandler extends JsonContentHandler {
 			} catch ( InvalidArgumentException $error ) { $status->fatal( 'sws-identity-invalid', $error->getMessage() ); }
 		}
 
-        if ($status->isOK() && class_exists(\SWSBaseBridge\SchemaPropertyBindings::class)) {
+        if ($status->isOK() && \AEWI\SWS\Integration\WikiBase\IntegrationHooks::available()) {
             try {
                 $old=\MediaWiki\MediaWikiServices::getInstance()->getRevisionLookup()->getRevisionByTitle($title);
                 $oldContent=$old?->getContent('main');
                 $previous=$oldContent instanceof SchemaContent ? json_decode($oldContent->getText(),true) : [];
                 $previous=\AEWI\SWS\Application\IdentityMigration\MigrationWriteScope::originalSchema($content->getText()) ?? $previous;
-                \SWSBaseBridge\SchemaPropertyBindings::validate(json_decode($content->getText(),true),$previous ?? [],\MediaWiki\Context\RequestContext::getMain());
+                \AEWI\SWS\Integration\WikiBase\SchemaPropertyBindings::validate(json_decode($content->getText(),true),$previous ?? [],\MediaWiki\Context\RequestContext::getMain());
             } catch (\Throwable $e) {
                 $status->fatal('sws-property-datatype-invalid',$e->getMessage());
             }

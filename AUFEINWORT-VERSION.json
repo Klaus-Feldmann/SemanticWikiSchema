@@ -1,7 +1,7 @@
 {
   "name": "SemanticWikiSchema",
-  "bridgeVersion": "0.21.4",
-  "prepared": "2026-12-18",
+  "bridgeVersion": "1.0.0-alpha.3 (optional WikiBaseBridge)",
+  "prepared": "2026-12-26",
   "upstreamBase": {
     "repository": "ProfessionalWiki/NeoWiki",
     "commit": "92cf0e347d40899647cdbb1312c4f0dc09768ae3",
@@ -32,22 +32,20 @@
       "Subjekt"
     ]
   },
-  "extensionVersion": "1.0.0",
-  "developmentBuild": "1.0.0",
+  "extensionVersion": "1.0.4",
+  "developmentBuild": "1.0.4",
   "developmentStage": "release",
-  "baseVersion": "0.10.0",
-  "releaseStatus": "public release",
+  "baseVersion": "1.0.3",
+  "releaseStatus": "regular release",
   "publicationAllowed": true,
   "runtimeLiveInstallVerified": true,
   "existingDataMigrationRequired": false,
-  "runtimeVerification": "AufEinWort production, MediaWiki 1.47.0: node supplements, text field linking and fallback verified on 0.10.0-beta.1 with patches; SWS 1.0.0 installation and node selector/filter acceptance confirmed by operator on 2026-12-18. Frontend suite: 3870 tests passed.",
+  "runtimeVerification": "MediaWiki 1.47 / AufEinWort (MariaDB) live installation and read-only UAI diagnostic verified; isolated direct migration from exact public 1.0.0 on SQLite and MariaDB 13.1.2 including repeated maintenance, persistent synthetic data and native categories; actual MediaWiki Composer first install and package replacement verified. PostgreSQL not tested.",
   "fieldIdentity": {
     "scope": "schema + exact field key, for every valid spelling",
     "automaticNumbering": false,
     "globalRegistry": false,
     "rdfPredicate": "/schema-id/S-ID/field/percent-encoded-key",
-    "smwDefault": "content-language field label; explicit mappings retain priority",
-    "explicitMappingsPreserved": true,
     "automaticKeyTransfer": true,
     "schemaTransferHistory": "fieldKeyChanges",
     "entityTransferProgress": "fieldKeyVersion"
@@ -63,10 +61,16 @@
     ],
     "automaticFieldNumbering": false
   },
-  "version": "1.0.0",
+  "version": "1.0.4",
   "derivedDataRebuildRequired": false,
   "phpNamespace": "AEWI\\SWS",
   "namespaceRenameRequiresDataMigration": false,
   "priorAlphaLiveAcceptanceReported": true,
-  "searchIndexRefreshForExistingDescriptions": "Existing pages may need targeted reindexing for localized labels and descriptions."
+  "searchIndexRefreshForExistingDescriptions": "Existing pages may need targeted reindexing for localized labels and descriptions.",
+  "upgradeFromPublic1.0.0": {
+    "schemaCleanup": true,
+    "bridgeMigration": "when using Wikidata",
+    "derivedDataRebuild": true,
+    "guide": "docs/operations/upgrade-1.0.4.md"
+  }
 }

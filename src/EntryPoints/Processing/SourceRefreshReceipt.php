@@ -10,7 +10,7 @@ use MediaWiki\Title\Title;
 use AEWI\SWS\EntryPoints\Content\SubjectContent;
 use AEWI\SWS\Persistence\MediaWiki\Subject\SubjectSlotReader;
 
-/** A signed storage receipt, not an authorization to publish parser or SMW output. */
+/** A signed storage receipt, not an authorization to publish parser output. */
 final class SourceRefreshReceipt {
 
 	public const KEY = 'sourceRefresh';

@@ -49,17 +49,12 @@ final class ProcessingDiagnosticLookup {
             }
         }
         if ( $entity !== null && $entities === [] ) { throw new RuntimeException( 'Unavailable' ); }
-        $smwObserved = $current === true && ( $record['completionStage'] ?? null ) === 'smw-store' &&
-            in_array( $record['state'] ?? '', [ 'complete', 'complete-empty' ], true );
         return [ 'version' => 1, 'readOnly' => true, 'checkedAt' => gmdate( 'Y-m-d\TH:i:s\Z' ),
             'page' => [ 'id' => $title->getArticleID(), 'title' => $title->getPrefixedText(),
                 'latestRevision' => $latestReadable ? $latest->getId() : null, 'publishedRevision' => $published->getId(), 'hasSwsSlot' => $hasSlot ],
             'mode' => SourceDataMode::current(), 'processing' => $observation,
             'sourceEvidence' => [ 'scope' => 'stored-snapshot-only', 'liveCacheInspected' => false ],
             'queue' => [ 'status' => 'unknown', 'reason' => 'queue-not-inspected' ],
-            'smw' => [ 'status' => !$services->hasService( 'SMW.ParserDataFactory' ) ? 'not-installed' :
-                ( $smwObserved ? 'write-observed' : 'unknown' ), 'reason' => $smwObserved ? 'successful-store-hook' : 'no-current-write-evidence',
-                'storeReadBackVerified' => false ],
             'rdf' => [ 'status' => 'unknown', 'reason' => 'remote-store-not-read-back' ],
             'selection' => [ 'entity' => $entity, 'language' => $language, 'field' => $field ], 'entities' => $entities ];
     }

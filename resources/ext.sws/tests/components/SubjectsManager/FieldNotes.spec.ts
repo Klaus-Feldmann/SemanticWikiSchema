@@ -20,7 +20,7 @@ import FieldNoteDisplay from '@/components/SubjectsManager/FieldNoteDisplay.vue'
 import { useSchemaStore } from '@/stores/SchemaStore';
 beforeEach( () => { setActivePinia( createPinia() ); setupMwMock( { functions: [ 'config', 'util', 'message' ] } ); } );
 afterEach( () => vi.unstubAllGlobals() );
-const definition = () => ( { ...newTextProperty( { name: 'Geburtsort' } ), fieldNotes: { type: 'text' as const, annotate: true } } );
+const definition = () => ( { ...newTextProperty( { name: 'Geburtsort' } ), fieldNotes: { type: 'text' as const } } );
 const schema = () => newSchema( { title: 'Person', properties: new PropertyDefinitionList( [ definition() ] ) } );
 describe( 'field-bound author notes', () => {
  it( 'offers a compact add button and opens a textarea only when requested', async () => {
@@ -52,9 +52,9 @@ describe( 'field-bound author notes', () => {
   expect( saved.fieldNotes ).toEqual( { Unbekannt: 'Erhalten' } ); expect( saved.notesEdited ).toBe( true );
  } );
  it( 'serializes field configuration separately from the value type', () => {
-  const p = createPropertyDefinitionFromJson( 'Ort', { type: 'text', fieldNotes: { type: 'wikitext', annotate: true } } );
+  const p = createPropertyDefinitionFromJson( 'Ort', { type: 'text', fieldNotes: { type: 'wikitext' } } );
   const s = newSchema( { properties: new PropertyDefinitionList( [ p ] ) } );
-  expect( ( new SchemaSerializer().schemaToJson( s ).propertyDefinitions as any ).Ort.fieldNotes ).toEqual( { type: 'wikitext', annotate: true } );
+  expect( ( new SchemaSerializer().schemaToJson( s ).propertyDefinitions as any ).Ort.fieldNotes ).toEqual( { type: 'wikitext' } );
  } );
  it( 'reads notes from a subject response without manufacturing a field value', () => {
   const reader = new SubjectDeserializer( new StatementDeserializer( Neo.getInstance().getValueDeserializer() ) );

@@ -81,7 +81,7 @@ namespace {
     use AEWI\SWS\Domain\Page\PageSubjects;
     use AEWI\SWS\Tests\Data\TestSubject;
     use AEWI\SWS\EntryPoints\Processing\CategoryAssignments;
-    use AEWI\SWS\Application\Semantic\{FieldSnapshot,AnnotationPlanner};
+    use AEWI\SWS\Application\Semantic\FieldSnapshot;
     $n=0;
     $validationMessage='SWS Wartung Feldeingabe';
     function wfMessage($key){return new class {
@@ -113,11 +113,11 @@ namespace {
     $type=new \AEWI\SWS\Domain\PropertyType\Types\PageType;
     check(count($type->validate(new StringValue('Artikel'),$category))===1,'Write validation restricts category namespace');
     check($type->validate(new StringValue('Kategorie:Goethe'),$category)===[],'Valid category write');
-    $result=FieldSnapshot::reader($schema,$main,static fn()=>[])->collectForAnnotations();
-    $plan=(new AnnotationPlanner(['properties'=>[]]))->build($result);
-    check($plan->rows===[] && $plan->objects===[],'No SMW projection for category field');
-    $plainResult=FieldSnapshot::reader(schema(PageProperty::fromPartialJson($core,['pageNamespace'=>14])),$main,static fn()=>[])->collectForAnnotations();
-    check(count((new AnnotationPlanner(['properties'=>[]]))->build($plainResult)->rows)===2,'Normal page field keeps existing SMW behavior');
+
+
+
+
+
     $child=TestSubject::build(id:'s22222222222222',statements:new StatementList([new Statement(new PropertyName('Kategorien'),'page',new StringValue('Kategorie:Abhaengig'))]));
     $relation=new \AEWI\SWS\Domain\Relation\Relation(new \AEWI\SWS\Domain\Relation\RelationId('r11111111111111'),$child->id);
     $parent=TestSubject::build(statements:new StatementList([new Statement(new PropertyName('Kind'),'relation',new \AEWI\SWS\Domain\Value\RelationValue($relation))]));
@@ -216,5 +216,5 @@ namespace {
     $out=new \MediaWiki\Parser\ParserOutput;
     $maintenance::apply($out,$invalid,2,$validate);
     check($out->categories===[],'A hyphen disables the category');
-    echo "$n category schema/validation/merge/removal/SMW checks passed (isolated MediaWiki stand-ins).\n";
+    echo "$n category schema/validation/merge/removal checks passed (isolated MediaWiki stand-ins).\n";
 }

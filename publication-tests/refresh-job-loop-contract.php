@@ -56,13 +56,6 @@ $page = State::$page = new class( $revision ) extends WikiPage {
 					public function getTitle(): Title { return $this->title; }
 					public function getParserOutput(): ParserOutput { return new ParserOutput(); }
 				} );
-			} elseif ( $this->hook === 'smw' ) {
-				ProcessingHooks::onBeforeStore( null, new class( $title ) {
-					public function __construct( private Title $title ) {}
-					public function getSubject(): self { return $this; }
-					public function getTitle(): Title { return $this->title; }
-					public function getExtensionData( string $name ): mixed { return null; }
-				} );
 			} elseif ( $this->hook === 'revision' ) {
 				$updates = [ new LinksUpdate() ];
 				ProcessingHooks::onRevisionDataUpdates( $title, new class( $this->revision ) {
@@ -72,7 +65,9 @@ $page = State::$page = new class( $revision ) extends WikiPage {
 				}, $updates );
 				checkRefreshLoop( $updates === [], 'Incomplete link updates must still be removed.' );
 				ProcessingHooks::queue( new Title( 'Other', 944 ) );
+                return;
 			}
+            parent::doSecondaryDataUpdates( $params );
 		} catch ( ProcessingIncomplete $error ) {
 			$this->failure = $error;
 			throw $error;
@@ -81,7 +76,7 @@ $page = State::$page = new class( $revision ) extends WikiPage {
 };
 
 $title = $page->getTitle();
-foreach ( [ 'links', 'smw' ] as $hook ) {
+foreach ( [ 'links' ] as $hook ) {
 	$page->hook = $hook;
 	$page->failure = null;
 	State::$queued = [];
@@ -96,9 +91,11 @@ foreach ( [ 'links', 'smw' ] as $hook ) {
 
 $page->hook = 'revision';
 State::$queued = [];
-checkRefreshLoop( ( new SchemaWikitextRefreshJob( $title, [ 'page' => true ] ) )->run(), 'Complete output must still publish.' );
-checkRefreshLoop( count( State::$queued ) === 1 && State::$queued[0]->title->getArticleID() === 944,
-	'Only the independent page should be queued.' );
+checkRefreshLoop( !( new SchemaWikitextRefreshJob( $title, [ 'page' => true ] ) )->run(), 'A worker without observed native LinksUpdate cannot declare completion.' );
+checkRefreshLoop( end( State::$processingRecords )['state'] === 'failed' && end( State::$processingRecords )['categoryReconciliation']['attempts'] === 2,
+    'The missing update is recorded after exactly two attempts.' );
+checkRefreshLoop( count( State::$queued ) === 2 && State::$queued[0]->title->getArticleID() === 944 && State::$queued[1]->title->getArticleID() === 944,
+	'Only the independent page should be queued by either attempt.' );
 checkRefreshLoop( !InternalPageProcessor::isRefreshing( $title ), 'Refresh scope survived success.' );
 
 $page->hook = '';

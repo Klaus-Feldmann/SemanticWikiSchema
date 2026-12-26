@@ -1,3 +1,5 @@
+> Historical installer for SWS 0.7.0.4. For SWS 1.0.4 use the [current Composer guide](../docs/operations/upgrade-1.0.4.md).
+
 # Semantic WikiSchema 0.7.0.4 — first installation
 
 For an existing configured MediaWiki receiving its first SWS installation. Requires PHP 8.3+, Composer 2 and Python 3.9+. Qualified on MediaWiki 1.47.0-wmf.24 with the legacy parser.

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__.'/bootstrap.php';
 use AEWI\SWS\Application\IdentityMigration\{MigrationWriteScope,ReferenceRewriter};
-use SWSBaseBridge\SchemaPropertyBindings;
+use AEWI\SWS\Integration\WikiBase\SchemaPropertyBindings;
 $old=['propertyDefinitions'=>['Ort'=>['type'=>'text','externalProperty'=>['source'=>'wikidata','id'=>'P19']]]];
 $new=$old+['formatVersion'=>2,'id'=>'S2','identityLanguage'=>'de','labels'=>(object)['de'=>'Person'],'descriptions'=>(object)[]];
 $json=json_encode($new,JSON_THROW_ON_ERROR);$calls=0;$lookup=function()use(&$calls){$calls++;throw new RuntimeException('Unexpected source request');};

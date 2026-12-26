@@ -574,13 +574,6 @@
 	"sws-mapping-page-schema-ids": "Heading for explicitly ID-keyed schema mappings, kept separate from legacy name mappings.",
 	"sws-migration-field-added-placeholder": "Text default for a migration-created placeholder field, in the schema content language.",
 	"sws-schema-default-value": "Label for a displayed schema text default that is not stored as an author value.",
-	"sws-smw-property-url": "Name of an automatically stored SMW property, resolved in the wiki content language. Set before entering data; later changes require reprocessing affected pages. Explicit WikiSchemaSmwMapping settings override it.",
-	"sws-smw-property-label": "Name of an automatically stored SMW property, resolved in the wiki content language. Set before entering data; later changes require reprocessing affected pages. Explicit WikiSchemaSmwMapping settings override it.",
-	"sws-smw-property-caption": "Name of an automatically stored SMW property, resolved in the wiki content language. Set before entering data; later changes require reprocessing affected pages. Explicit WikiSchemaSmwMapping settings override it.",
-	"sws-smw-property-caption-page": "Name of an automatically stored SMW property, resolved in the wiki content language. Set before entering data; later changes require reprocessing affected pages. Explicit WikiSchemaSmwMapping settings override it.",
-	"sws-smw-property-field": "Name of an automatically stored SMW property, resolved in the wiki content language. Set before entering data; later changes require reprocessing affected pages. Explicit WikiSchemaSmwMapping settings override it.",
-	"sws-smw-property-entity": "Name of an automatically stored SMW property, resolved in the wiki content language. Set before entering data; later changes require reprocessing affected pages. Explicit WikiSchemaSmwMapping settings override it.",
-	"sws-smw-property-description": "Name of an automatically stored SMW property, resolved in the wiki content language. Set before entering data; later changes require reprocessing affected pages. Explicit WikiSchemaSmwMapping settings override it.",
 	"sws-edit-summary-update-entity": "Default revision comment in the wiki content language; explicit caller comments take precedence.",
 	"sws-edit-summary-create-entity-page": "Default revision comment in the wiki content language; explicit caller comments take precedence.",
 	"sws-export-entity-filename": "Download filename stem without extension. $1 is the entity or page ID. Use only ASCII letters, digits, underscores and hyphens; include $1.",
@@ -589,7 +582,6 @@
 	"sws-lua-invalid-origin": "User-facing WikiSchema Lua helper error.",
 	"sws-lua-field-required": "User-facing WikiSchema Lua helper error.",
 	"sws-lua-invalid-index": "User-facing WikiSchema Lua helper error.",
-	"sws-lua-annotations-required": "User-facing WikiSchema Lua helper error.",
 	"sws-api-invalid-entity-id": "User-facing API error. $1 is the entity identifier.",
 	"sws-api-entity-data-missing": "User-facing API error. $1 is the entity identifier.",
 	"sws-edit-summary-update-source-snapshot": "Default internal revision comment, resolved in the wiki content language.",
@@ -626,5 +618,6 @@
 	"sws-schema-node-field": "Checkbox in schema editor to select one field for display in a classification tree node.",
 	"sws-schema-node-name": "Label of the schema-level field selector for the classification tree node supplement.",
 	"sws-schema-node-none": "Option to clear the selected node supplement field.",
-	"sws-schema-node-field-invalid": "Schema validation error for an invalid selected node field."
+	"sws-schema-node-field-invalid": "Schema validation error for an invalid selected node field.",
+	"sws-source-bridge-unavailable": "Error when the optional WikiBaseBridge is not loaded."
 }

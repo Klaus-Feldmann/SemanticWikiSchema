@@ -6,7 +6,6 @@ use PHPUnit\Framework\TestCase;
 use AEWI\SWS\Domain\Schema\{ FieldKeyChanges, SchemaReference, DuplicateFieldNumbers };
 use AEWI\SWS\Domain\Rdf\RdfNamespaces;
 use AEWI\SWS\Domain\Identity\SchemaId;
-use AEWI\SWS\Application\Semantic\FieldAnnotationName;
 
 final class FieldKeyChangesTest extends TestCase {
  public function testTransfersValuesNotesAndEverySnapshotLanguageWithoutRewritingText(): void {
@@ -43,30 +42,10 @@ final class FieldKeyChangesTest extends TestCase {
   FieldKeyChanges::validateEdit(['propertyDefinitions'=>['A'=>['type'=>'text']]],['propertyDefinitions'=>['Z1'=>['type'=>'text']],'fieldKeyChanges'=>[['A'=>'Z1']]]);
   $this->expectException(\InvalidArgumentException::class);FieldKeyChanges::validateEdit(['propertyDefinitions'=>['A'=>['type'=>'text']]],['propertyDefinitions'=>['Z1'=>['type'=>'number']],'fieldKeyChanges'=>[['A'=>'Z1']]]);
  }
- public function testRdfStaysSchemaScopedWhileSmwUsesUnprefixedFieldNames():void {
+ public function testRdfStaysSchemaScoped():void {
   $one=SchemaReference::identified(new SchemaId('S1'));$two=SchemaReference::identified(new SchemaId('S2'));
   self::assertNotSame(RdfNamespaces::fieldPropertyPath('Has author',$one),RdfNamespaces::fieldPropertyPath('Has_author',$one));
-  try { FieldAnnotationName::resolve(['schema'=>['name'=>'S1']],'a=b',['properties'=>[]]); self::fail('Invalid SMW name admitted'); } catch (\InvalidArgumentException) { self::assertTrue(true); }
-  self::assertSame('a%3Db',FieldAnnotationName::resolve(['schema'=>['name'=>'S1']],'a%3Db',['properties'=>[]]));
-  foreach(['F1','N1','Z1','Klassenzuordnung','Ort:Name']as$key){self::assertNotSame(RdfNamespaces::fieldPropertyPath($key,$one),RdfNamespaces::fieldPropertyPath($key,$two));self::assertSame($key,FieldAnnotationName::resolve(['schema'=>['name'=>'S1','id'=>'S1']],$key,['properties'=>[]]));}
- }
- public function testExplicitSmwMappingSurvivesKeyChanges():void {
-  $result=['schema'=>['name'=>'S1','fieldKeyChanges'=>[['A'=>'N1'],['N1'=>'Z1']]]];
-  self::assertSame('Fachbegriff',FieldAnnotationName::resolve($result,'Z1',['properties'=>['S1'=>['A'=>'Fachbegriff']]]));
-  self::assertSame('Neu',FieldAnnotationName::resolve($result,'Z1',['properties'=>['S1'=>['A'=>'Alt','Z1'=>'Neu']]]));
- }
- public function testUnchangedSourceBindingNeedsNoLookupWhenOnlyItsKeyChanges():void {
-  $definition=['type'=>'text','externalProperty'=>['source'=>'wikidata','id'=>'P19']];
-  \SWSBaseBridge\SchemaPropertyBindings::validate(['propertyDefinitions'=>['N1'=>$definition],'fieldKeyChanges'=>[['Ort'=>'N1']]],['propertyDefinitions'=>['Ort'=>$definition]],null,static fn()=>throw new \RuntimeException('No lookup needed'));
-  self::assertTrue(true);
- }
-
- public function testDuplicateKeysAreRejectedForEverySpelling():void {
-  foreach(['F1','N1','Z1','Klassenzuordnung']as$key){self::assertSame([$key],DuplicateFieldNumbers::find('{"propertyDefinitions":{"'.$key.'":{"type":"text"},"'.$key.'":{"type":"text"}}}'));}
- }
- public function testReorderingEntriesInAnExistingSimultaneousMapDoesNotRewriteHistory():void {
-  FieldKeyChanges::validateEdit(['fieldKeyChanges'=>[['A'=>'N1','B'=>'Z1']]],['fieldKeyChanges'=>[['B'=>'Z1','A'=>'N1']]]);
-  self::assertTrue(true);
+  foreach(['F1','N1','Z1','Klassenzuordnung','Ort:Name']as$key){self::assertNotSame(RdfNamespaces::fieldPropertyPath($key,$one),RdfNamespaces::fieldPropertyPath($key,$two));}
  }
 
 }

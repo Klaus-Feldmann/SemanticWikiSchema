@@ -18,22 +18,10 @@ final class FieldValues {
     }
 
     public function collect(?string $name = null, string $origin = 'all', string $language = 'de', bool $includeImages = false): array {
-        return $this->collectInternal($name,$origin,$language,$includeImages,false);
+        return $this->collectInternal($name,$origin,$language,$includeImages);
     }
 
-    /** Scalar SMW projection only. Relation identity stays in the snapshot, never coerced to text. */
-    public function collectForAnnotations(string $language = 'de', bool $includeSourceStates = false): array {
-        if ($includeSourceStates) {
-            foreach ($this->schema['properties'] as $definition) {
-                if (($definition['externalProperty'] ?? null) !== null && $definition['type'] !== 'wikitext') { $this->loadExternal(); break; }
-            }
-        }
-        return $this->collectInternal(null,'all',$language,false,true) + [
-            'annotationLanguages' => \AEWI\SWS\Presentation\FieldLabelLanguages::forReader($language),
-        ];
-    }
-
-    private function collectInternal(?string $name, string $origin, string $language, bool $includeImages, bool $forAnnotations): array {
+    private function collectInternal(?string $name, string $origin, string $language, bool $includeImages): array {
         if (!in_array($origin, ['all','own','external'], true)) { throw new InvalidArgumentException('Unknown origin'); }
         $fields = []; $found = false;
         $definitions = $this->schema['properties'];
@@ -44,18 +32,9 @@ final class FieldValues {
         }
         foreach ($definitions as $definition) {
             $type = $definition['type'];
-            if ($type === 'wikitext' || $forAnnotations && $type === 'wikitextValue' || $type === 'image' && !$includeImages) { continue; }
+            if ($type === 'wikitext' || $type === 'image' && !$includeImages) { continue; }
             $found = true;
             $stored = $this->subject['statements'][$definition['name']]['values'] ?? [];
-            if ($forAnnotations && $type === 'relation') {
-                // Do not resolve targets or publish relation annotations in this processing stage.
-                $fields[] = (empty($definition['labels']) ? [] : ['labels'=>$definition['labels']]) + ['name'=>$definition['name'],'type'=>$type,'values'=>[],
-                    'hasStoredValues'=>$stored !== [],'status'=>'deferred-relation',
-                    'externalProperty'=>$definition['externalProperty'] ?? null,
-                    'targetSchemas'=>$definition['targetSchemas'] ?? [],
-                    'rawStatement'=>$this->subject['statements'][$definition['name']] ?? null,'reason'=>null];
-                continue;
-            }
             $own = $origin === 'external' ? [] : array_values(array_filter($stored,
                 static fn($v) => $v !== null && (!is_string($v) || $v !== '')));
             $values = []; $seen = [];
@@ -114,7 +93,7 @@ final class FieldValues {
                         if (!is_string($value['label'] ?? null) || $value['label'] === '' || $value['label'] === $value['id']) { throw new InvalidArgumentException('Missing entity label'); }
                         $add($value['label'],$remote['source'],$value);
                     } elseif ($type === 'image' && $value['kind'] === 'image') {
-                        if (!$forAnnotations) { $add($value['filename'],$remote['source'],$value); }
+                        $add($value['filename'],$remote['source'],$value);
                     } elseif (!in_array($value['kind'], ['somevalue','novalue'], true)) { throw new InvalidArgumentException('Unsupported external value'); }
                 }
             }
@@ -128,7 +107,7 @@ final class FieldValues {
                 'authorNote'=>$this->subject['fieldNotes'][$definition['name']] ?? null];
         }
         if ($name !== null && !$found) { throw new InvalidArgumentException('Field not found: '.$name); }
-        return ['version'=>1,'readOnly'=>true,'subject'=>$this->subject,'schema'=>$this->schema,'fields'=>$fields] + ($forAnnotations ? ['sourceFields'=>$this->external ?? []] : []);
+        return ['version'=>1,'readOnly'=>true,'subject'=>$this->subject,'schema'=>$this->schema,'fields'=>$fields];
     }
     private function loadExternal(): void {
         if ($this->external === null) {

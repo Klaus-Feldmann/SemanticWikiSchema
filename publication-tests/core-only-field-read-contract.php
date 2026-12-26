@@ -11,6 +11,7 @@ spl_autoload_register(static function(string $class): void {
  }
 },true,true);
 use CollectorHarness\State as C;
+C::$bridgeEnabled=false;
 use AEWI\SWS\SWSExtension;
 use AEWI\SWS\Tests\Data\{TestSources,TestSubjectIds};
 use AEWI\SWS\Domain\Schema\{PropertyDefinition,PropertyDefinitions,Schema,SchemaName,SchemaReference,PropertyName};
@@ -35,10 +36,10 @@ SWSExtension::$deserializer=new SubjectContentDataDeserializer(new StatementDese
 $id=new SubjectId('s11111111111111');$snapshot=SourceSnapshot::recordAttempt($id,943,101,[901=>100],'de','2026-11-12T10:00:00Z',$fields,[]);
 $subject=new Subject($id,null,SchemaReference::local(new SchemaName('Person')),new StatementList([new Statement(new PropertyName('Name'),'text',new StringValue('Eigene Angabe'))]),[],$snapshot);
 C::$revision=new MediaWiki\Revision\RevisionRecord(102,943,['sws'=>SubjectContent::newFromData(new PageSubjects($subject,new SubjectMap()))]);C::$revisions[102]=C::$revision;
-coreCheck(!class_exists(SWSBaseBridge\StoredSourceLookup::class),'Optional bridge really absent');
+coreCheck(!AEWI\SWS\Integration\WikiBase\IntegrationHooks::available(),'Optional bridge really absent');
 $result=(new EffectiveFieldLookup(new MediaWiki\Context\TestContext()))->read(new MediaWiki\Title\Title());$f=array_column($result['fields'],null,'name');
 coreCheck($f['Ort']['values'][0]['value']==='Ort aus wikidata','Stored public source value readable without bridge');
-coreCheck($f['Name']['values'][0]['value']==='Eigene Angabe','Own data readable without bridge or SMW');
+coreCheck($f['Name']['values'][0]['value']==='Eigene Angabe','Own data readable without bridge');
 coreCheck($f['Lokaler Ort']['values']===[]&&$f['Lokaler Ort']['external']['reason']==='source-bridge-unavailable','Local source withheld without permission revalidation capability');
 coreCheck(C::$requests===[]&&C::$identityLookups===0,'Core-only reads make no source requests');
 echo "$n core-only field read checks passed without source bridge or SMW (controlled host).\n";

@@ -1,6 +1,6 @@
 <?php
 use PHPUnit\Framework\TestCase;
-use SWSBaseBridge\DataViewRdfProjector;
+use AEWI\SWS\Integration\WikiBase\DataViewRdfProjector;
 use AEWI\SWS\Domain\Rdf\{Iri, Literal, RdfNamespaces, RdfFormat};
 use AEWI\SWS\Infrastructure\Rdf\HardfRdfSerializer;
 use pietercolpaert\hardf\{TriGParser, Util};

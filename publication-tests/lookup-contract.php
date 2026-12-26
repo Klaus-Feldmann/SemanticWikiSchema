@@ -40,21 +40,25 @@ namespace AEWI\SWS {
   public function resolveReadableHostingPage($id){return \Harness\State::$targetAllowed ? new class { public function getId(){return new \AEWI\SWS\Domain\Page\PageId(42);} public function getTitle(){return 'Zielseite';} } : null;}
  }
 }
-namespace SWSBaseBridge {
+namespace WikiBaseBridge {
  class PageIdentityLookup {
   public function wikidata($title){return ['status'=>'resolved','id'=>'Q619','url'=>'https://www.wikidata.org/wiki/Q619'];}
   public function wikibase($title,$auth){return ['status'=>'missing'];}
  }
  class EntityGateway {
   public function __construct($context){}
+  public function wikidata(){return null;}
   public function conceptUri($source,$id){return ($source==='wikidata'?'http://www.wikidata.org/entity/':'https://example.org/entity/').$id;}
   public function entities($source,$ids,$language,$claims){if(\Harness\State::$sourceError)throw new \RuntimeException('source');return ['Q619'=>['descriptions'=>[$language=>['language'=>'de','value'=>'Astronom']]]];}
  }
+}
+namespace AEWI\SWS\Integration\WikiBase {
  class ExternalValuesLookup {
   public function __construct($context){}
   public function read($title,$p,$dependencies=null,$subject=null){\Harness\State::$seen[]=$subject->id->text;return ['fields'=>[['name'=>'Klasse','status'=>'resolved','source'=>'wikidata','values'=>[['kind'=>'entity','id'=>'Q5','label'=>'Mensch']]]]];}
  }
 }
+namespace MediaWiki\Registration {class ExtensionRegistry {static function getInstance(){return new self;}function isLoaded($name){return $name==='WikiBaseBridge';}}}
 namespace Harness {
  class State {public static $page,$schema,$shortdesc=null;public static bool $pagePropError=false;public static bool $sourceError=false,$schemaError=false,$targetAllowed=false;public static array $seen=[];}
  class Context implements \MediaWiki\Context\IContextSource, \MediaWiki\Permissions\Authority {
@@ -77,7 +81,7 @@ namespace {
  $other=new Subject(new SubjectId('sF16iHXBMTQdHDY'),null,SchemaReference::local(new SchemaName('Person')),new StatementList([]));
  \Harness\State::$page=new PageSubjects($main,new SubjectMap($other));
  \AEWI\SWS\SWSExtension::$instance=new \AEWI\SWS\SWSExtension();
- $context=new \Harness\Context();$lookup=new \SWSBaseBridge\DataViewLookup($context);$title=new \MediaWiki\Title\Title();
+ $context=new \Harness\Context();$lookup=new \AEWI\SWS\Integration\WikiBase\DataViewLookup($context);$title=new \MediaWiki\Title\Title();
  $v=$lookup->read($title,'de');
  check(count($v['subjects'])===2,'all page subjects');check($v['subjects'][0]['isMainSubject']===true,'main');check($v['subjects'][1]['isMainSubject']===false,'other');
  check(\Harness\State::$seen===[$main->id->text,$other->id->text],'source request bound to each subject');

@@ -1,37 +1,17 @@
-# Optional sources, SMW and User AI
+# Optional sources and User AI
 
-For the operator adding external data or semantic querying after local data entry works.
+## Wikidata and Wikibase
 
-## Wikidata without a local Wikibase installation
+Install WikiBaseBridge 1.0.0-alpha.3 separately; no UnlinkedWikibase, WikibaseClient or local Wikibase is required for public Wikidata. A local Wikibase remains optional. Scribunto enables `mw.wbb` and the compatible `mw.wikibase` library when WikibaseClient is absent. `#property` and `#statements` are supported by the Bridge in that configuration.
 
-Load SchemaBaseBridge and UnlinkedWikibase to query Wikidata. Wikibase Repository, Wikibase Client, WikibaseLexeme and EntitySchema are optional for this workflow. A source-bound field needs a Q-ID association and a compatible P-ID. SWS values and labels have precedence.
+The Bridge resolves a page automatically by its title against the configured source wiki (default `dewiki`, main namespace by default) and persists confirmed entities and associations. Use `{{#sws-wikidata:Q2063917}}` for an explicit ID; `{{#sws-wikidata:|Source title}}` for a different source title; `{{#sws-wikidata:||0}}` to disable automatic assignment. See [Lua reference](../../authoring/lua-api.md). Confirmed data survives connection failures. Updates occur on demand and on save according to Bridge configuration; do not install the retired registration helper.
 
-Load Scribunto to use `mw.swsbase.wikidata` from Lua. When Wikibase Client is absent, SchemaBaseBridge provides the `mw.wikibase` methods used by Wikipedia’s `Module:Wikidata`. [Lua reference](../../authoring/lua-api.md)
-
-## Wikidata association
-
-SchemaBaseBridge registers associations in the `unlinkedwikibase_id` page property. On the page or in a transcluded template, use for example:
-
-```wikitext
-{{#sws-wikidata:Q2063917}}
-```
-
-An empty Q-ID looks up the supplied or current title through German Wikipedia sitelinks. Automatic lookup defaults to the main namespace. Run the job queue for background lookups.
-
-When upgrading from `AewiWikidataRegistrierung.php`, remove its separate `require_once` from LocalSettings.php. `#aewiwikidata` remains an alias. To customize eligible namespaces, set `$wgSWSBaseBridgeWikidataAutoNamespaces` and `$wgSWSBaseBridgeWikidataExplicitNamespaces`. Existing namespace lists using the old names still apply.
-
-## Semantic MediaWiki
-
-Install and configure SMW separately. SWS can generate annotations from configured fields and field notes; the default property name follows the field label in the wiki content language, falling back to the technical key, without an automatic schema-ID prefix. Field notes follow the same naming. Changing the relevant label changes the generated SMW name after reprocessing; an explicit mapping retains priority. Existing SMW properties still need compatible datatypes. Enable semantic links for any additional namespaces that should receive annotations. Do not change a working SMW database backend simply to install SWS.
-
-SMW is optional. Local SWS storage, the Data tab and direct SWS queries do not require it. `integrations/smw/` supplies the optional wiki-side query material.
-
-## Scribunto
-
-Scribunto enables the `mw.sws` and `mw.swsbase` Lua interfaces.
+SWS 1.0.2 no longer writes SMW annotations. Its own `[[name::value]]` classification syntax remains available. Do not combine competing parsers for this syntax.
 
 ## User AI (UAI)
 
 [User AI (UAI)](https://www.mediawiki.org/wiki/Extension:User_AI) is the separately installed integration for AI-assisted access to MediaWiki and SWS. Connect through UAI and follow its approval flow in MediaWiki for changes. For category-based searches, use MediaWiki's category memberships alongside SWS entity fields. This also covers categories added by transcluded templates.
 
 The former standalone MediaWiki MCP adapter belongs to earlier SWS releases. UAI supplies its own MCP connector. SWS can also be used independently in the MediaWiki interface.
+
+For existing installations UAI 0.6.0 includes the read-only editor tool `sws-get-upgrade-status`. See the [version-specific upgrade instructions](../upgrade-1.0.4.md) before making any changes to persistent data.

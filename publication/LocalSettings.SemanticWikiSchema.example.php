@@ -3,7 +3,8 @@
 $wgUseParsoidParser = false;
 $wgUseParsoidLinksUpdate = false;
 wfLoadExtension( 'SemanticWikiSchema' );
-wfLoadExtension( 'SchemaBaseBridge', "$IP/extensions/SemanticWikiSchema/SchemaBaseBridge/extension.json" );
+// Optional, independently installed:
+wfLoadExtension( 'WikiBaseBridge' );
 $wgSWSAutoRenderMainSubject = false;
 // Optional fallback name for unnamed main entities.
 // $wgSWSMainSubjectLabelUseUnprefixedTitle = true;

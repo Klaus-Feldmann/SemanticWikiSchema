@@ -80,26 +80,6 @@ final class ProcessingResult {
         return null;
     }
 
-    /** Bind the user-defined assertions too; a copied stamp must not authorize a partial container.
-     * SMW's own bookkeeping (_MDAT, _SKEY, etc.) may legitimately be added by DataUpdater later.
-     */
-    public static function semanticHash( $data ): string {
-        $properties = [];
-        if ( $data !== null ) {
-            foreach ( $data->getProperties() as $property ) {
-                if ( !$property->isUserDefined() ) { continue; }
-                $values = array_map( static fn ( $value ) => $value->getSerialization(), $data->getPropertyValues( $property ) );
-                sort( $values );
-                $properties[$property->getKey()] = $values;
-            }
-            foreach ( $data->getSubSemanticData() as $subData ) {
-                $properties['@sub:' . $subData->getSubject()->getSubobjectName()] = self::semanticHash( $subData );
-            }
-        }
-        ksort( $properties );
-        return hash( 'sha256', json_encode( $properties, JSON_THROW_ON_ERROR ) );
-    }
-
     public function assertCurrent(): void {
         $mismatch = self::currentMismatch( $this->title, $this->stamp, $this->isSourcePreparation );
         if ( $mismatch !== null ) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage a Composer configuration for the SemanticWikiSchema 1.0.0 distribution."""
+"""Stage a Composer configuration for the SemanticWikiSchema 1.0.4 distribution."""
 import argparse
 import hashlib
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 NAME = 'aufeinwort/semantic-wikischema'
-VERSION = '1.0.0'
+VERSION = '1.0.4'
 DIST = Path(__file__).with_name(f'SemanticWikiSchema-{VERSION}-dist.zip')
 
 

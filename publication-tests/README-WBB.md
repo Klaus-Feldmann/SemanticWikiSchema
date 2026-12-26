@@ -1,0 +1,3 @@
+# WikiBaseBridge integration tests
+For source-dependent contract tests, place the separately distributed WikiBaseBridge source directory beside SemanticWikiSchema. No server or network is needed for controlled host tests. Core-only tests explicitly disable WBB.
+The old identity-cache-labels-contract modeled the previously removed UnlinkedWikibase cache and failed already on 1.0.2. It was retired; the native WBB pass4/pass5 contracts verify shared persisted source data, revision invalidation, language fallback and read isolation; the SWS store-read contract verifies own-value and identity precedence.

@@ -3,7 +3,7 @@ require __DIR__.'/bootstrap.php';
 $root=dirname(__DIR__);
 $manifest=json_decode(file_get_contents($root.'/extension.json'),true,512,JSON_THROW_ON_ERROR);
 $composer=json_decode(file_get_contents($root.'/composer.json'),true,512,JSON_THROW_ON_ERROR);
-$bridge=json_decode(file_get_contents($root.'/SchemaBaseBridge/extension.json'),true,512,JSON_THROW_ON_ERROR);
+$bridge=json_decode(file_get_contents($root.'/../WikiBaseBridge/extension.json'),true,512,JSON_THROW_ON_ERROR);
 function renameCheck(bool $ok,string $message):void{if(!$ok)throw new RuntimeException($message);}
 renameCheck($manifest['name']==='SemanticWikiSchema','registry identity');
 renameCheck($manifest['namemsg']==='sws-name','localized name for Special:Version');
@@ -15,12 +15,12 @@ foreach (['en', 'de'] as $language) {
 }
 renameCheck($manifest['ResourceFileModulePaths']['remoteExtPath']==='SemanticWikiSchema','ResourceLoader install path');
 renameCheck($composer['name']==='aufeinwort/semantic-wikischema' && $composer['extra']['installer-name']==='SemanticWikiSchema','Composer installation identity');
-renameCheck(isset($bridge['requires']['extensions']['SemanticWikiSchema']),'bridge registry dependency');
-renameCheck($bridge['name']==='SchemaBaseBridge','bridge registry identity');
-renameCheck($bridge['namemsg']==='swsbasebridge-name','bridge name for Special:Version');
+renameCheck(!isset($bridge['requires']['extensions']['SemanticWikiSchema']),'bridge registry dependency');
+renameCheck($bridge['name']==='WikiBaseBridge','bridge registry identity');
+renameCheck($bridge['namemsg']==='wbb-name','bridge name for Special:Version');
 foreach (['en', 'de'] as $language) {
- $messages=json_decode(file_get_contents($root.'/SchemaBaseBridge/i18n/'.$language.'.json'),true,512,JSON_THROW_ON_ERROR);
- renameCheck($messages[$bridge['namemsg']]==='SchemaBaseBridge',"$language bridge display label");
+ $messages=json_decode(file_get_contents($root.'/../WikiBaseBridge/i18n/'.$language.'.json'),true,512,JSON_THROW_ON_ERROR);
+ renameCheck($messages[$bridge['namemsg']]==='WikiBaseBridge',"$language bridge display label");
 }
 $badge=AEWI\SWS\SWSExtension::poweredByBadge('/w/extensions','1.47.0-wmf.24');
 renameCheck($badge['alt']==='Powered by Semantic WikiSchema','badge display name');

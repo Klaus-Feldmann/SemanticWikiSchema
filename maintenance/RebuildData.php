@@ -14,7 +14,7 @@ require_once $basePath.'/maintenance/Maintenance.php';
 class RebuildData extends Maintenance {
     public function __construct() {
         parent::__construct();$this->requireExtension('SemanticWikiSchema');
-        $this->addDescription('Rebuild current SWS hosting/search indices, categories, SMW and graph projections. Does not restore old revisions or allocate new identities.');
+        $this->addDescription('Rebuild current SWS hosting/search indices, categories and graph projections. Does not restore old revisions or allocate new identities.');
         $this->addOption('after','Resume after the last successfully reported page ID',false,true);
         $this->addOption('page','Rebuild one page ID',false,true);
         $this->addOption('refresh-sources','Explicitly recollect configured store sources instead of reusing a valid stored source basis');

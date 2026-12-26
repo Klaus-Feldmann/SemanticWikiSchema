@@ -1,6 +1,6 @@
 <?php
 use PHPUnit\Framework\TestCase;
-use AEWI\SWS\Application\Semantic\{FieldValues,AnnotationPlanner};
+use AEWI\SWS\Application\Semantic\FieldValues;
 final class DeferredRelationTest extends TestCase {
     private function reader(array $relations, string $type='relation'): FieldValues {
         return new FieldValues(['name'=>'Person','properties'=>[
@@ -12,25 +12,10 @@ final class DeferredRelationTest extends TestCase {
             'Zahl'=>['values'=>[0]],'Wahr'=>['values'=>[false]],
         ]],fn()=>throw new RuntimeException('No external fetch or target resolution expected'));
     }
-    private function rows(array $result): array { return (new AnnotationPlanner(['properties'=>[]]))->build($result)->rows; }
-    public function testRelationPreservesIdentityAndDoesNotBlockOtherAnnotations(): void {
-        $raw=[['id'=>'rOne','target'=>'sChild']];$result=$this->reader($raw)->collectForAnnotations();
-        self::assertSame(['Name=Archelaos','Zahl=0','Wahr=0'],$this->rows($result));
-        $field=$result['fields'][1];self::assertSame('Forschung',$field['name']);
-        self::assertSame(['Forschungsache'],$field['targetSchemas']);
-        self::assertSame($raw,$field['rawStatement']['values']);
-        self::assertSame('deferred-relation',$field['status']);
-        self::assertSame([],$field['values']);
-    }
-    public function testMultipleAndEmptyRelations(): void {
-        foreach([[],[['id'=>'rOne','target'=>'sOne'],['id'=>'rTwo','target'=>'sTwo']]] as $raw) {
-            self::assertSame(['Name=Archelaos','Zahl=0','Wahr=0'],$this->rows($this->reader($raw)->collectForAnnotations()));
-        }
-    }
     public function testUnsupportedStructureInTextStillFails(): void {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Unsupported scalar');
-        $this->reader([['unexpected'=>'array']],'text')->collectForAnnotations();
+        $this->reader([['unexpected'=>'array']],'text')->collect();
     }
     public function testDefaultReadContractIsUnchanged(): void {
         $this->expectException(InvalidArgumentException::class);
@@ -43,7 +28,7 @@ final class DeferredRelationTest extends TestCase {
     public function testStructuredUrlIsNotMistakenForRelation(): void {
         $reader=new FieldValues(['name'=>'Person','properties'=>[['name'=>'Quelle','type'=>'url']]],
             ['id'=>'sMain','statements'=>['Quelle'=>['values'=>[['url'=>'https://example.org/?a=1&b=2']]]]],fn()=>[]);
-        $field=$reader->collectForAnnotations()['fields'][0];
+        $field=$reader->collect()['fields'][0];
         self::assertSame('https://example.org/?a=1&b=2',$field['values'][0]['value']);
         self::assertSame('own',$field['status']);
     }

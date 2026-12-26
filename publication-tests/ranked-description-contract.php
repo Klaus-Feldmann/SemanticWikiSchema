@@ -1,4 +1,5 @@
 <?php
+namespace MediaWiki\Registration {class ExtensionRegistry {static function getInstance(){return new self;}function isLoaded($name){return $name==='WikiBaseBridge';}}}
 namespace MediaWiki\Parser { class ParserOutput {
  public array $props=[];public function getPageProperty($k){return $this->props[$k]??null;}public function setPageProperty($k,$v){$this->props[$k]=$v;}
 } }
@@ -9,7 +10,7 @@ namespace MediaWiki { class MediaWikiServices {
  static function getInstance(){return new self;}function getContentLanguage(){return new class{function getCode(){return 'de';}};}
  function getMainConfig(){return new class {function get($k){return \DescriptionHarness::$mode;}};}
 } }
-namespace SWSBaseBridge {
+namespace AEWI\SWS\Integration\WikiBase {
  class StoredSourceLookup{function __construct($c){}function identities($t,$l){\DescriptionHarness::$calls[]='store';return \DescriptionHarness::$sources;}}
  class DataViewLookup{function __construct($c){}function readIdentities($t,$l){\DescriptionHarness::$calls[]='cache';return \DescriptionHarness::$sources;}}
 }

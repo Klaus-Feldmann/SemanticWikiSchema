@@ -6,16 +6,14 @@ For the operator enabling the newly installed extension. Add this to the existin
 $wgUseParsoidParser = true;
 
 wfLoadExtension( 'SemanticWikiSchema' );
-wfLoadExtension(
-    'SchemaBaseBridge',
-    "$IP/extensions/SemanticWikiSchema/SchemaBaseBridge/extension.json"
-);
+// Optional, independently installed:
+wfLoadExtension( 'WikiBaseBridge' );
 
 // Metadata workflow: show entity data under Data rather than an automatic article infobox.
 $wgSWSAutoRenderMainSubject = false;
 ```
 
-SchemaBaseBridge is included in the package. Load SWS and the bridge once each. Load the extensions required by your chosen [integrations](integrations.md).
+WikiBaseBridge is installed separately, only if source integration is wanted. Load the extensions required by your chosen [integrations](integrations.md).
 
 No setting is needed for these defaults:
 
@@ -32,7 +30,7 @@ $wgSWSAdditionalSubjectNamespaces = [ 828, NS_TEMPLATE, NS_MEDIAWIKI ];
 // $wgSWSSourceDataMode = 'cache';
 ```
 
-Additional namespaces supplement the content namespaces. For SMW annotations there, separately enable those namespace IDs in SMW's configuration. Namespace 0's selector label follows the wiki's `MediaWiki:Article` message.
+Additional namespaces supplement the content namespaces.
 
 PrefixSearch uses the installed search backend. Its namespace selector does not by itself provide arbitrary substring matching; advanced matching depends on the configured CirrusSearch capabilities and settings.
 

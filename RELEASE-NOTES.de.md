@@ -1,3 +1,24 @@
+# 1.0.4
+
+`CategoryReconciliation`: SWS bestätigt den Abschluss der nativen Kategoriezuordnung erst nach Abgleich der erwarteten Kategorien mit `categorylinks` auf der primären Datenbank. Bei Abweichung oder fehlendem nativen Update erfolgt höchstens ein zusätzlicher nativer Aktualisierungsversuch. Der Verarbeitungsstatus enthält die Abgleichsdaten. Keine eigene Kategorie-Datenbanktabelle. Nur beim Wechsel von 1.0.3 auf 1.0.4 sind keine Datenmigration und kein globaler Rebuild erforderlich. Das Upgrade von der bisherigen öffentlichen Version 1.0.0 erfordert hingegen Schema-Bereinigung, gegebenenfalls WBB-Migration und einen SWS-Rebuild. Siehe [Upgrade](docs/operations/upgrade-1.0.4.de.md). Der direkte Upgrade-Pfad wurde auf SQLite und MariaDB einschließlich Wiederholung geprüft. User AI 0.6.0 bietet die optionale Upgrade-Diagnose.
+
+# 1.0.3
+
+Koppelt die Wikidata-Anbindung in die eigenständig installierbare WikiBaseBridge aus. Schemabezogene Datenansichten, Eigenschaftsprüfung und Exporte bleiben bei SWS.
+
+# SemanticWikiSchema 1.0.1
+
+## 1.0.2
+
+Entfernt die SMW-Anbindung, die alte Anmerkungsoption und den früheren Registrierungsjob samt Helfer. Enthält SchemaBaseBridge 1.0.0-alpha.3. Siehe [Upgrade](docs/operations/upgrade-1.0.2.md). Ältere Einträge dokumentieren nur den historischen Stand.
+
+
+- Optionaler Hook `SWSGeneratedWikitext` nach dem Einfügen des erzeugten Parsoid-DOM-Fragments. Mit Class 0.3.0-alpha.2 werden Einordnungen unabhängig von der Ladereihenfolge erfasst.
+- Keine zusätzlichen Abhängigkeiten, Datenbankschemaänderungen oder Datenmigration. Eigenständiger Betrieb bleibt möglich.
+- Beide Ladereihenfolgen und eigenständiger Betrieb in isoliertem MediaWiki 1.47.0 getestet. Prüfung im Produktivwiki steht aus.
+
+[Composer-Upgrade](docs/operations/upgrade-1.0.1.md)
+
 # SemanticWikiSchema 1.0.0
 
 - Die Knotenzusatz-Auswahl bietet nur geeignete Feldtypen an; unzulässige Zuordnungen werden auch beim Speichern abgefangen.

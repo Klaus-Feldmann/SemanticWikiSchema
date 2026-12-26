@@ -104,7 +104,18 @@ namespace {
 		public function __construct( public ?\MediaWiki\Revision\RevisionRecord $revision ) {}
 		public function getTitle(): \MediaWiki\Title\Title { return new \MediaWiki\Title\Title(); }
 		public function newPageUpdater( mixed $performer ): \MediaWiki\Storage\PageUpdater { $this->lastActor = $performer; return new \MediaWiki\Storage\PageUpdater( $this ); }
-		public function doSecondaryDataUpdates( array $params ): void { if ( class_exists( '\\D2Harness\\State', false ) ) { \D2Harness\State::$published[] = $params; } }
+		public function doSecondaryDataUpdates( array $params ): void {
+            if ( class_exists( '\\D2Harness\\State', false ) ) {
+                \D2Harness\State::$published[] = $params;
+                $title = $this->getTitle(); $output = $params['known-revision-output'];
+                \AEWI\SWS\EntryPoints\Processing\ProcessingHooks::onLinksUpdate( new class( $title, $output ) {
+                    public function __construct( private $title, private $output ) {}
+                    public function getTitle() { return $this->title; }
+                    public function getParserOutput() { return $this->output; }
+                } );
+                \D2Harness\State::$storedCategories = $output->getCategoryNames();
+            }
+        }
 	}
 }
 namespace MediaWiki\Storage {

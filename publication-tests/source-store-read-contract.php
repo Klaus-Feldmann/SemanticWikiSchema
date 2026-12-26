@@ -21,7 +21,11 @@ use AEWI\SWS\EntryPoints\Content\SubjectContent;
 use AEWI\SWS\Persistence\MediaWiki\Subject\{ StatementDeserializer, SubjectContentDataDeserializer };
 use AEWI\SWS\SWSExtension;
 use AEWI\SWS\Tests\Data\{ TestSources, TestSubjectIds };
-use SWSBaseBridge\{ ApiExternalValues, ApiIdentity, DataViewLookup, ExportPageDataViewApi, StoredSourceLookup };
+use AEWI\SWS\Integration\WikiBase\ApiExternalValues;
+use AEWI\SWS\Integration\WikiBase\ApiIdentity;
+use AEWI\SWS\Integration\WikiBase\DataViewLookup;
+use AEWI\SWS\Integration\WikiBase\ExportPageDataViewApi;
+use AEWI\SWS\Integration\WikiBase\StoredSourceLookup;
 
 $checks = 0;
 function scheck( bool $ok, string $message ): void { global $checks; $checks++; if ( !$ok ) { throw new RuntimeException( $message ); } }
@@ -138,7 +142,7 @@ $changed = storedAttempt( [ $missingChanged ], [ 'wikidata' => $changedIdentity 
 readStoreSnapshot( $changed );
 $changedView = ( new DataViewLookup( $context ) )->read( $title, 'de' );
 scheck( $changedView['identities']['wikidata']['id'] === 'Q999' && $changedView['subjects'][0]['fields'][0]['external']['entityUrl'] === 'https://www.wikidata.org/wiki/Q41390', 'Retained field provenance keeps its original entity after identity change' );
-$quads = ( new SWSBaseBridge\DataViewRdfProjector( SWSExtension::getInstance()->getRdfNamespaces() ) )->project( $changedView )->asArray();
+$quads = ( new AEWI\SWS\Integration\WikiBase\DataViewRdfProjector( SWSExtension::getInstance()->getRdfNamespaces() ) )->project( $changedView )->asArray();
 $provenance = array_values( array_filter( $quads, static fn ( $q ) => $q->predicate->value === 'http://www.w3.org/ns/prov#wasDerivedFrom' ) );
 scheck( count( array_filter( $provenance, static fn ( $q ) => $q->object->value === 'https://www.wikidata.org/wiki/Q41390' ) ) === 1, 'RDF source statement points to old value owner rather than new page identity' );
 

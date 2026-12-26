@@ -9,7 +9,7 @@ use AEWI\SWS\Domain\Subject\SubjectId;
 use AEWI\SWS\EntryPoints\Processing\ProcessingDiagnosticLookup;
 use AEWI\SWS\SWSExtension;
 
-/** Read-only processing evidence, independent of SchemaBaseBridge and live source caches. */
+/** Read-only processing evidence, independent of WikiBaseBridge and live source caches. */
 final class ApiProcessingStatus extends ApiBase {
     public function execute(): void {
         $this->getMain()->setCacheMode( 'private' );

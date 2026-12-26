@@ -20,13 +20,9 @@ Während eine Übernahme aussteht, werden gewöhnliche Entitätsänderungen zur�
 
 Die Entität speichert den abgearbeiteten Stand intern als `fieldKeyVersion`. Neue Entitäten beginnen beim aktuellen Stand des Schemas. Frühere, bereits ohne Zuordnung vorgenommene Umbenennungen werden nicht aus gleichen Labels oder ähnlichen Werten geraten. Abfragen, Vorlagen und externe Ontologiezuordnungen mit dem alten Schlüssel müssen geprüft und angepasst werden; Wikitext wird nicht automatisch umgeschrieben.
 
-## RDF und Semantic MediaWiki
+## RDF
 
 Alle Felder identifizierter Schemata verwenden Prädikate wie `/schema-id/S1/field/N1`; andere Schemata und Quellen haben eigene Pfade. Jedes Pfadsegment wird einzeln kodiert. Leerzeichen, Unterstriche und Unicode werden nicht zu derselben Kennung zusammengezogen. Graph und vollständige RDF-Ausgabe verwenden dieselbe Regel.
-
-SMW-Attribute verwenden die Feldbenennung in der Wiki-Inhaltssprache, danach deren Rückfallsprachen; ohne passende Benennung gilt die technische Feldkennung. Ein Schema-Präfix wird nicht angefügt. Anmerkungen verwenden denselben Namen mit dem konfigurierten Suffix. Eine Änderung der Feldbenennung verändert nach erneuter Verarbeitung auch den SMW-Attributnamen. Die persönliche Anzeigesprache verändert die gespeicherten SMW-Attribute nicht.
-
-Vorhandene ausdrückliche Zuordnungen in `$wgWikiSchemaSmwMapping` haben weiterhin Vorrang; für normale Felder sind keine solchen Einträge erforderlich. Zuordnungen am bisherigen Schlüssel bleiben bei der Schlüsselübernahme nutzbar, eine Zuordnung am aktuellen Schlüssel hat Vorrang. SMW-Attribute benötigen weiterhin den passenden Datentyp. Nach einer Änderung betroffene Seiten neu verarbeiten.
 
 ## Mehrsprachige Feldbenennungen
 

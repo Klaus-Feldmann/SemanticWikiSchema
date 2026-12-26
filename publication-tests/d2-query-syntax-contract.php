@@ -15,7 +15,7 @@ $checks=0;
 function qcheck($ok,$why){global $checks;$checks++;if(!$ok)throw new RuntimeException($why);}
 Q::$mode='store';Q::$denied=[];Q::$requests=[];Q::$cache=[];
 $props=$localProperties;
-$props['Ort']=PropertyDefinition::fromJson(['type'=>'text','externalProperty'=>['source'=>'wikibase-local','id'=>'P19'],'fieldNotes'=>['type'=>'text','annotate'=>true]],$registry);
+$props['Ort']=PropertyDefinition::fromJson(['type'=>'text','externalProperty'=>['source'=>'wikibase-local','id'=>'P19'],'fieldNotes'=>['type'=>'text']],$registry);
 $props['F12']=PropertyDefinition::fromJson(['type'=>'text'],$registry);
 SWSExtension::$schema=new Schema(new SchemaName('Person'),'',new PropertyDefinitions(array_intersect_key($props,array_flip(['Ort','F12','Name']))),false);
 $eid=new SubjectId('E3');

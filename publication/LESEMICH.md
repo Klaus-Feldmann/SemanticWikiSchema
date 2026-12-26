@@ -1,4 +1,4 @@
-# Semantic WikiSchema 0.4.03
+# Semantic WikiSchema 1.0.4
 
 [Erstinstallation](../docs/operations/install/de/README.md) · [Funktionen und Herkunft](../README.md) · [Prüfstand](VERIFICATION.md)
 

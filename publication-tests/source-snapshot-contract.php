@@ -25,7 +25,7 @@ use AEWI\SWS\Persistence\MediaWiki\Subject\SubjectContentDataDeserializer;
 use AEWI\SWS\Persistence\MediaWiki\Subject\SubjectContentDataSerializer;
 use AEWI\SWS\Tests\Data\{ TestNaming, TestRelation, TestSchema, TestSources, TestSubjectIds };
 use AEWI\SWS\Tests\TestDoubles\{ InMemoryPageIdentifiersLookup, InMemorySchemaLookup, StubIdGenerator };
-use SWSBaseBridge\TimeClaimView;
+use AEWI\SWS\Integration\WikiBase\TimeClaimView;
 
 $checks = 0;
 function checkSource( bool $condition, string $message ): void {

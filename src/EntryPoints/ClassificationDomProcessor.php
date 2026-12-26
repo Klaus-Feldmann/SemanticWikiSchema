@@ -17,9 +17,6 @@ final class ClassificationDomProcessor extends DOMProcessor {
 	private const LABEL = 'data-sws-classification-label';
 
 	public function wtPostprocess( ParsoidExtensionAPI $extApi, Node $root, array $options ): void {
-		if ( !PageClassification::inlineEnabled() ) {
-			return;
-		}
 		foreach ( $this->links( $root ) as $link ) {
 			$dp = DOMDataUtils::getDataParsoidIfExists( $link );
 			$source = $dp?->sa['href'] ?? null;

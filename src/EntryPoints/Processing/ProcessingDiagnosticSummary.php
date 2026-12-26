@@ -14,7 +14,19 @@ final class ProcessingDiagnosticSummary {
         return [ 'status' => $status, 'observedState' => $state, 'observedRevision' => $record['revision'] ?? null,
             'observedAt' => $record['at'] ?? null, 'matchesPublishedRevision' => $matches,
             'dependenciesCurrent' => $stampCurrent, 'evidence' => 'transient-processing-observation', 'retentionSeconds' => 86400,
-            'completionStage' => $record['completionStage'] ?? null ];
+            'completionStage' => $record['completionStage'] ?? null,
+            'categoryReconciliation' => self::categoryEvidence( $record['categoryReconciliation'] ?? null ) ];
+    }
+
+    private static function categoryEvidence( mixed $evidence ): ?array {
+        if ( !is_array( $evidence ) || !in_array( $evidence['status'] ?? null,
+            [ 'verified', 'mismatch', 'update-not-observed', 'unconfirmed' ], true ) ) { return null; }
+        $result = [ 'status' => $evidence['status'], 'scope' => 'native-primary-category-membership-readback' ];
+        foreach ( [ 'attempts', 'expectedCount', 'storedCount', 'missingCount', 'extraCount' ] as $key ) {
+            $result[$key] = is_int( $evidence[$key] ?? null ) ? $evidence[$key] : null;
+        }
+        $result['nativeUpdateObserved'] = ( $evidence['nativeUpdateObserved'] ?? false ) === true;
+        return $result;
     }
 
     public static function source( ?array $snapshot, string $language, ?string $field = null ): array {

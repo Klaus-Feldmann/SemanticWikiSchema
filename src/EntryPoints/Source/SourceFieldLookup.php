@@ -10,15 +10,15 @@ use AEWI\SWS\Application\Source\{ SourceDataMode, StoredSourceValues };
 use AEWI\SWS\Domain\Schema\Schema;
 use AEWI\SWS\Domain\Subject\Subject;
 
-/** Shared source contract for direct readers and SMW. No retrieval in store mode. */
+/** Shared source contract for direct readers. No retrieval in store mode. */
 final class SourceFieldLookup {
 	public static function read( IContextSource $context, Title $title, Subject $subject, Schema $schema,
 		string $language, ?PageDependencyRecorder $dependencies = null, ?PublishedSubjectsLookup $published = null ): array {
 		$dependencies?->recordDependencyOn( $title );
 		$dependencies?->recordDependencyOnSchema( $subject->getSchemaReference() );
 		if ( SourceDataMode::usesStore() ) {
-			if ( class_exists( \SWSBaseBridge\StoredSourceLookup::class ) ) {
-				return ( new \SWSBaseBridge\StoredSourceLookup( $context, $published ) )->fields( $title,
+			if ( \AEWI\SWS\Integration\WikiBase\IntegrationHooks::available() ) {
+				return ( new \AEWI\SWS\Integration\WikiBase\StoredSourceLookup( $context, $published ) )->fields( $title,
 					[ 'subject' => $subject->id->text, 'language' => $language ], $dependencies, $subject, $schema );
 			}
 			// A disabled optional bridge cannot revalidate local Wikibase permissions.
@@ -32,10 +32,10 @@ final class SourceFieldLookup {
 			}
 			return $data;
 		}
-		if ( !class_exists( \SWSBaseBridge\ExternalValuesLookup::class ) ) {
+		if ( !\AEWI\SWS\Integration\WikiBase\IntegrationHooks::available() ) {
 			throw new \RuntimeException( 'SWS source bridge unavailable' );
 		}
-		return ( new \SWSBaseBridge\ExternalValuesLookup( $context ) )->read( $title,
+		return ( new \AEWI\SWS\Integration\WikiBase\ExternalValuesLookup( $context ) )->read( $title,
 			[ 'pageid' => $title->getArticleID(), 'subject' => $subject->id->text, 'language' => $language, 'presentation' => false ],
 			$dependencies, $subject );
 	}

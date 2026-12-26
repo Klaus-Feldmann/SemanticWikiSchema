@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "MediaWiki": "1.47.0",
+  "SWS": "1.0.4",
+  "ParserProbe": "0.1.0-alpha.2",
+  "database": "isolated SQLite and MariaDB 13.1.2; live AufEinWort MariaDB",
+  "runtimeEvidence": [
+    "Eight true integration assertions: ordinary tracking category, ParserProbe removal, omitted native update retry, persistent omission failure, recovery, injected extra category retry, persistent mismatch failure, recovery",
+    "Controlled processing and category regression contracts",
+    "Direct migration from exact public 1.0.0 with actual Composer package replacement on MariaDB: persistent synthetic Wikidata record, page identity, schema history, entity fields and notes, categories preserved; maintenance repeat passed",
+    "Separate Composer first installation and SQLite migration passed"
+  ],
+  "limitations": [
+    "PostgreSQL and full-size production migration not tested",
+    "Historical SMW source-basis contract already fails on unmodified 1.0.3 and is not related to this change",
+    "No proof of the original intermittent category-link fault"
+  ],
+  "productionVerification": "SWS 1.0.4 installed and exercised on AufEinWort; UAI 0.6.0 read-only diagnostics verified"
+}

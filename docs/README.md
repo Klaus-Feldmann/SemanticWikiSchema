@@ -83,6 +83,6 @@ For the people who operate the server.
 
 * [Schemaeigene Feldkennungen](authoring/field-identifiers.md)
 
-* [Suchuntertitel](authoring/search-subtitles.md) — Rangfolge und automatische SMW-Kurzbeschreibung.
+* [Suchuntertitel](authoring/search-subtitles.md) — Rangfolge und gespeicherte Kurzbeschreibung.
 
 - [Configurable outward names](operations/naming.md): set system property names before entering data.

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-22",
+  "MediaWiki": "1.47.0",
+  "SWS": "1.0.3",
+  "WikiBaseBridge": "1.0.0-alpha.1",
+  "database": "SQLite test environment",
+  "runtimeEvidence": [
+    "Native four-table migration, exact row comparison",
+    "Native pass3: 32, pass4: 15, pass5: 26, pass6: 15, pass7: 22 assertions",
+    "Native SWS integration and Class in both load orders; SWS without WBB",
+    "Vue build and 13 frontend tests",
+    "Selected PHP contracts and lint"
+  ],
+  "limitations": [
+    "MariaDB and PostgreSQL migration execution not tested",
+    "Active local Wikibase or Wikibase Client not tested",
+    "UAI catalog adaptation deferred"
+  ],
+  "productionVerification": "Pending"
+}

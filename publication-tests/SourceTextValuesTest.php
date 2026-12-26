@@ -1,7 +1,10 @@
 <?php
 use PHPUnit\Framework\TestCase;
-use SWSBaseBridge\{TextClaimView,PropertyDatatypePolicy,PropertyResults,SchemaPropertyBindings};
-use AEWI\SWS\Application\Semantic\{FieldValues,AnnotationPlanner};
+use WikiBaseBridge\TextClaimView;
+use AEWI\SWS\Integration\WikiBase\PropertyDatatypePolicy;
+use WikiBaseBridge\PropertyResults;
+use AEWI\SWS\Integration\WikiBase\SchemaPropertyBindings;
+use AEWI\SWS\Application\Semantic\FieldValues;
 final class SourceTextValuesTest extends TestCase {
     private function reader(array $values,string $status='resolved',array $own=[]): FieldValues {
         return new FieldValues(['name'=>'Person','properties'=>[
@@ -11,7 +14,7 @@ final class SourceTextValuesTest extends TestCase {
             fn()=>['version'=>1,'scope'=>'current','mainSubjectId'=>'sTest','fields'=>[
                 ['name'=>'Geburtsname','source'=>'wikidata','propertyId'=>'P1477','status'=>$status,'values'=>$values]]]);
     }
-    private function rows(FieldValues $reader): array { return (new AnnotationPlanner(['properties'=>[]]))->build($reader->collectForAnnotations())->rows; }
+    private function rows(FieldValues $reader): array { $rows=[]; foreach($reader->collect()['fields'] as $field){foreach($field['values'] as $value){$rows[]=$field['name'].'='.$value['value'];}} return $rows; }
     public function testRecordedWikidataNames(): void {
         $claims=json_decode(file_get_contents(__DIR__.'/semantic/source-texts.json'),true);
         foreach(['Q9049'=>['Avram Noam Chomsky','en'],'Q43746'=>['Giovanni Fidanza','it'],'Q76509'=>['Karl Theodor Jaspers','de']] as $id=>[$text,$language]) {
@@ -21,7 +24,7 @@ final class SourceTextValuesTest extends TestCase {
         }
         self::assertSame([],TextClaimView::values($claims['Q188332'],'monolingualtext'));
     }
-    public function testEmptyAndExplicitUnknownValuesNeverBecomeAnnotations(): void {
+    public function testEmptyAndExplicitUnknownValuesNeverBecomeValues(): void {
         foreach([['missing',[]],['resolved',[['kind'=>'somevalue']]],['resolved',[['kind'=>'novalue']]]] as [$status,$values]) {
             self::assertSame(['Kontrolle=Bleibt'],$this->rows($this->reader($values,$status)));
         }

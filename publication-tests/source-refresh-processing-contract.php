@@ -39,7 +39,7 @@ function resetD2( bool $smw = false ): void {
 	S::$bridge = true;
 	S::$readOnly = false;
 	SWSExtension::$schema = new Schema( new SchemaName( 'Person' ), '', new PropertyDefinitions( [
-		'Quelle' => TextProperty::fromPartialJson( new PropertyCore( '', false, null, externalProperty: new ExternalProperty( 'wikidata', 'P19' ), fieldNotes: [ 'type' => 'text', 'annotate' => true ] ), [] ),
+		'Quelle' => TextProperty::fromPartialJson( new PropertyCore( '', false, null, externalProperty: new ExternalProperty( 'wikidata', 'P19' ), fieldNotes: [ 'type' => 'text' ] ), [] ),
 		'Name' => TextProperty::fromPartialJson( new PropertyCore( '', false, null, externalProperty: new ExternalProperty( 'wikidata', 'P1477' ) ), [] ),
 	] ), false );
 	$subject = new Subject( new SubjectId( 's11111111111111' ), null, SchemaReference::local( new SchemaName( 'Person' ) ),
@@ -108,13 +108,6 @@ foreach ( [ 'missing', 'unavailable', 'unsupported', 'manual' ] as $status ) {
 	d2check( $stored->getFieldNotes()['Quelle'] === 'Geänderte eigene Anmerkung', "$status never aborts/pollutes author notes" );
 }
 
-resetD2( true ); $processor->refresh( $title );
-d2check( S::$plans === [ [ 'Quelle=Quellenwert', 'Name=Eigene Angabe', 'Quelle (AM)=Forschungsnotiz' ] ] ||
-	S::$plans === [ [ 'Quelle (AM)=Forschungsnotiz', 'Quelle=Quellenwert', 'Name=Eigene Angabe' ] ], 'SMW plan uses persisted source data and own-value precedence' );
-d2check( count( S::$collected ) === 1, 'SMW final stage makes no second collection' );
-editedD2(); S::$statuses['Quelle'] = 'unavailable'; $processor->refresh( $title );
-d2check( in_array( 'Quelle=Quellenwert', S::$plans[1], true ) && in_array( 'Quelle (AM)=sws-notes-source-unavailable', S::$plans[1], true ), 'Retained source value and error note coexist in SMW plan' );
-
 $oldSchema = S::$schemaRevision;
 S::$schemaRevision = new RevisionRecord( 200, 901, [ 'main' => new SchemaContent( '{"propertyDefinitions":{"Kategorie":{"type":"wikitext","wikitext":"[[Kategorie:D2-Test]]","execute":true}}}' ) ], 100 );
 S::$history[200] = S::$schemaRevision;
@@ -168,14 +161,13 @@ d2check( !SourceRefreshReceipt::isCurrent( $title, $changedMain ), 'Copied recei
 $rights = [ 'read', 'edit', 'delete', 'sysop' ]; ProcessingIdentity::restrictRights( ProcessingIdentity::get(), $rights );
 d2check( $rights === [ 'read' ], 'Processor rights restriction remains unchanged' );
 
-resetD2( true ); S::$mode = 'cache'; $processor->refresh( $title );
-d2check( S::$collected === [] && S::$page->saveCalls === 0 && S::$liveReads === 1, 'Cache mode retains existing cached source lookup and performs no source-store write' );
-d2check( in_array( 'Quelle=Live-Wert', S::$plans[0], true ), 'Cache mode SMW uses live lookup result' );
+resetD2(); S::$mode = 'cache'; $processor->refresh( $title );
+d2check( S::$collected === [] && S::$page->saveCalls === 0 && S::$liveReads === 0, 'Cache mode performs no unnecessary lookup or source-store write' );
 S::$mode = 'store'; $processor->refresh( $title );
 $preservedStore = S::$page->revision->getContent( 'sws' )->getPageSubjects()->getMainSubject()->getSourceSnapshot()->toJson();
-d2check( count( S::$collected ) === 1 && S::$liveReads === 1 && in_array( 'Quelle=Quellenwert', S::$plans[1], true ), 'Switch to store collects once then uses persistent values' );
+d2check( count( S::$collected ) === 1 && S::$liveReads === 0, 'Switch to store collects once' );
 S::$mode = 'cache'; $processor->refresh( $title );
-d2check( S::$page->revision->getContent( 'sws' )->getPageSubjects()->getMainSubject()->getSourceSnapshot()->toJson() === $preservedStore && S::$liveReads === 2, 'Switch back to cache retains persistent source data' );
+d2check( S::$page->revision->getContent( 'sws' )->getPageSubjects()->getMainSubject()->getSourceSnapshot()->toJson() === $preservedStore && S::$liveReads === 0, 'Switch back to cache retains persistent source data' );
 S::$mode = 'store'; $sealed = $processor->prepare( $title, true ); S::$mode = 'cache';
 d2refuses( fn () => ( new InternalSourceSnapshotWriter() )->save( $sealed ), 'Mode switch while collecting rejects now-inapplicable store write' );
 $manifest = json_decode( file_get_contents( dirname( __DIR__ ) . '/extension.json' ), true );
@@ -210,10 +202,10 @@ d2check( $denied->status === 'error' && S::$page->revision->getContent( 'main' )
 resetD2( true ); $processor->refresh( $title ); editedD2(); S::$bridge = false; $processor->refresh( $title );
 $withoutBridge = S::$page->revision->getContent( 'sws' )->getPageSubjects()->getMainSubject()->getSourceSnapshot()->forLanguage( 'de' );
 d2check( count( S::$collected ) === 1 && $withoutBridge['fields']['Quelle']['lastAttempt']['reason'] === 'bridge-unavailable', 'Missing bridge is recorded as field outcome without attempting its collector' );
-d2check( $withoutBridge['fields']['Quelle']['lastSuccess']['result']['values'][0]['value'] === 'Quellenwert' && in_array( 'Name=Eigene Angabe', S::$plans[1], true ), 'Missing bridge retains previous source data and manual annotations' );
+d2check( $withoutBridge['fields']['Quelle']['lastSuccess']['result']['values'][0]['value'] === 'Quellenwert', 'Missing bridge retains previous source data and manual values' );
 
 resetD2(); $staged = $processor->prepare( $title, true ); S::$readOnly = true;
 d2refuses( fn () => ( new InternalSourceSnapshotWriter() )->save( $staged ), 'Internal source writer respects wiki-wide read-only mode' );
 d2check( S::$page->saveCalls === 0, 'Read-only mode prevents revision creation' );
 
-echo "$checks D2 processing/capture/storage/receipt/job/SMW-boundary checks passed (controlled MediaWiki host, not live database).\n";
+echo "$checks D2 processing/capture/storage/receipt/job checks passed (controlled MediaWiki host, not live database).\n";

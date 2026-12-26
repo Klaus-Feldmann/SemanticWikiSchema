@@ -9,7 +9,6 @@ use MediaWiki\Parser\ParserOutputLinkTypes;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Title\Title;
 use AEWI\SWS\EntryPoints\Content\SchemaContent;
-use AEWI\SWS\EntryPoints\Jobs\WikidataRegistrationRefreshJob;
 use AEWI\SWS\SWSExtension;
 use AEWI\SWS\Persistence\MediaWiki\Subject\SubjectSlotReader;
 use Wikimedia\Rdbms\IDBAccessObject;
@@ -148,56 +147,38 @@ final class InternalPageProcessor {
             if ( !$sourcePreparation && $subject !== null && $schema !== null ) {
                 ( new EffectivePageDescription() )->apply( $title, $output, $user );
             }
-            if ( !$sourcePreparation && $subject !== null && $schema !== null && $services->hasService( 'SMW.ParserDataFactory' ) ) {
-                ( new \AEWI\SWS\EntryPoints\Semantic\AutomaticAnnotations() )->apply(
-                    $title, $output, $context->parser, $schema, $subjects, $subject, $user, $resolveSchema
-                );
-            }
             foreach ( $output->getLinkList( ParserOutputLinkTypes::TEMPLATE ) as $link ) {
                 $dependencies[] = [ 'namespace' => $link['link']->getNamespace(), 'title' => $link['link']->getDBkey(), 'revision' => $link['revid'] ];
-            }
-            $data = $output->getExtensionData( 'smwdata' );
-            if ( $services->hasService( 'SMW.ParserDataFactory' ) ) {
-                $data ??= ( new \SMW\ParserData( $title, $output ) )->getSemanticData();
-                if ( $data->isEmpty() ) {
-                    $factory = \SMW\Services\ServicesFactory::getInstance()->singleton( 'PropertyAnnotatorFactory' );
-                    $factory->newSortKeyPropertyAnnotator( $factory->newNullPropertyAnnotator( $data ), '' )->addAnnotation();
-                }
-                $output->setExtensionData( 'smwdata', $data );
             }
             $stamp = ProcessingResult::seal( [ 'page' => $title->getArticleID(), 'revision' => $revision->getId(),
                 'sha1' => $revision->getSha1(), 'dependencies' => $dependencies,
                 'stage' => $sourcePreparation ? 'sources' : 'complete',
                 'sourceDataMode' => \AEWI\SWS\Application\Source\SourceDataMode::current(),
-                'sourceSnapshotHash' => SourceSnapshotCapture::hash( $sourceSnapshots ),
-                'semanticHash' => ProcessingResult::semanticHash( $data ) ] );
+                'sourceSnapshotHash' => SourceSnapshotCapture::hash( $sourceSnapshots ) ] );
             $output->setExtensionData( ProcessingResult::STAMP, $stamp );
             if ( $revision->hasSlot( 'sws' ) ) { $output->setPageProperty( self::MANAGED, '1' ); }
             // Even an accidental caller must not cache this privileged HTML.
             $output->updateCacheExpiry( 0 );
-            if ( $data !== null ) { $data->setExtensionData( ProcessingResult::STAMP, $stamp ); }
             $result = new ProcessingResult( $title, $revision, $output, $options, $stamp, $sourceSnapshots, $sourcePreparation );
             $result->assertCurrent();
             return $result;
         } );
     }
 
-    public function refresh( Title $title, ?Title $movedFrom = null, bool $refreshSources = false, bool $strictProjection = false,
-        bool $wikidataFollowUp = false ): bool {
+    public function refresh( Title $title, ?Title $movedFrom = null, bool $refreshSources = false, bool $strictProjection = false ): bool {
         if ( !$title->exists( IDBAccessObject::READ_LATEST ) ) { return true; }
         if ( self::isRefreshing( $title ) ) {
             throw new ProcessingIncomplete( 'SemanticWikiSchema: recursive refresh of the same page refused.' );
         }
         self::$refreshing[] = $title;
         try {
-            return $this->refreshPage( $title, $movedFrom, $refreshSources, $strictProjection, $wikidataFollowUp );
+            return $this->refreshPage( $title, $movedFrom, $refreshSources, $strictProjection );
         } finally {
             array_pop( self::$refreshing );
         }
     }
 
-    private function refreshPage( Title $title, ?Title $movedFrom, bool $refreshSources, bool $strictProjection,
-        bool $wikidataFollowUp ): bool {
+    private function refreshPage( Title $title, ?Title $movedFrom, bool $refreshSources, bool $strictProjection ): bool {
         ProcessingState::record( $title, 'pending', $title->getLatestRevID() );
         $retryAvailable = true;
         try {
@@ -206,7 +187,7 @@ final class InternalPageProcessor {
             if ( $result->isSourcePreparation ) {
                 // Write outside ProcessingContext: saving a revision renders it again.
                 ( new InternalSourceSnapshotWriter() )->save( $result );
-                // The final output and SMW plan must belong to the new stored revision.
+                // The final output  must belong to the new stored revision.
                 $result = $this->prepareForRefresh( $title, false, true, $retryAvailable );
             }
         }
@@ -216,14 +197,12 @@ final class InternalPageProcessor {
         }
         ProcessingState::record( $title, 'prepared', $result->revision->getId() );
         ProcessingHooks::$movedFrom = $movedFrom;
+        $reconciliation = new CategoryReconciliation();
         try {
-            // A fresh WikiPage avoids an updater already bound to the anonymous save parse.
-            MediaWikiServices::getInstance()->getWikiPageFactory()->newFromTitle( $title )->doSecondaryDataUpdates( [
-                'known-revision-output' => $result->output, 'known-revision-options' => $result->options,
-                'recursive' => false, 'causeAction' => 'semantic-sws-internal', 'causeAgent' => ProcessingIdentity::NAME
-            ] );
+            $categoryEvidence = $reconciliation->reconcile( $result );
         } catch ( \Throwable $e ) {
-            ProcessingState::record( $title, $e instanceof ProcessingIncomplete ? $e->state : 'failed', $result->revision->getId() );
+            ProcessingState::record( $title, $e instanceof ProcessingIncomplete ? $e->state : 'failed', $result->revision->getId(),
+                null, null, $reconciliation->evidence() );
             throw $e;
         } finally { ProcessingHooks::$movedFrom = null; }
         // Preserve the original graph/index projection path and its publication policy.
@@ -232,16 +211,10 @@ final class InternalPageProcessor {
         if ($strictProjection && !in_array($outcome,[\AEWI\SWS\Application\PageRefreshOutcome::Refreshed,\AEWI\SWS\Application\PageRefreshOutcome::Unpublished],true)) {
             throw new ProcessingIncomplete('Current data projection was not completed');
         }
-        if ( !$wikidataFollowUp && !$strictProjection &&
-            !\AEWI\SWS\Application\IdentityMigration\MigrationWriteScope::active() ) {
-            WikidataRegistrationRefreshJob::queueIfPending( $result );
-        }
         // Schema-only category changes also invalidate the ordinary view parse.
         $title->invalidateCache();
-        if ( !MediaWikiServices::getInstance()->hasService( 'SMW.ParserDataFactory' ) ) {
-            ProcessingState::record( $title, 'complete', $result->revision->getId(), $result->stamp, 'secondary-data-updates' );
-        }
-        return !$wikidataFollowUp || WikidataRegistrationRefreshJob::pendingTitles( $result->output ) === [];
+        ProcessingState::record( $title, 'complete', $result->revision->getId(), $result->stamp, 'secondary-data-updates', $categoryEvidence );
+        return true;
     }
 
     /** One retry shared by both preparation stages. Never repeat a source or projection write. */

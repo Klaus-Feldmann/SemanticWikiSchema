@@ -1,8 +1,10 @@
-# Semantic WikiSchema (SWS) 1.0.0
+# Semantic WikiSchema (SWS) 1.0.4
+
+Mit Class 0.3.0-alpha.2 oder neuer werden Einordnungen aus schemaerzeugtem Wikitext unabhängig von der Ladereihenfolge erkannt. Beide Extensions bleiben eigenständig.
 
 SWS ist ein eigenständiges System zur strukturierten Datenerfassung, Datenabfrage und Datendarstellung in MediaWiki. Die Zusammenarbeit mit Class und UAI erweitert den Funktionsumfang, ohne gegenseitige Abhängigkeiten zu erzeugen. SWS erfasst strukturierte Metadaten und Forschungsdaten getrennt vom Artikeltext. Ein Schema legt die Felder fest; Autoren bearbeiten die zugehörigen Entitäten unter dem Reiter **Daten**. Wiederverwendbare Definitionen und stabile Kennungen ermöglichen die gemeinsame Pflege und direkte Abfrage der Daten.
 
-SWS bietet mehrsprachige Benennungen, Quellenbindungen zu Wikidata und lokaler Wikibase, Anmerkungen, Kategorien sowie Namensraumauswahl in Suchfeldern. Eigene Angaben lassen sich neben Quellenwerten verwalten. SMW-Annotationen, RDF-/JSON-Ausgaben und Graphdarstellung ergänzen die lokale Datenverwaltung bei entsprechender Einrichtung.
+SWS bietet mehrsprachige Benennungen, Quellenbindungen zu Wikidata und lokaler Wikibase, Anmerkungen, Kategorien sowie Namensraumauswahl in Suchfeldern. Eigene Angaben lassen sich neben Quellenwerten verwalten. RDF-/JSON-Ausgaben und Graphdarstellung ergänzen die lokale Datenverwaltung bei entsprechender Einrichtung.
 
 **[Funktionen, Einstellungen und Voraussetzungen](docs/README.md)** · **[Installation](docs/operations/install/de/README.md)** · **[English](README.md)**
 
@@ -39,4 +41,6 @@ Geprüfte Umgebung: MediaWiki 1.47.0 mit Parsoid. Zusätzliche Dienste und Erwei
 
 Softwaredesign: Klaus Feldmann / AufEinWort. Programmierung: ChatGPT/Sophos. [Mitwirkende](composer.json) · [Lizenz: GPL-2.0-or-later](COPYING).
 
-[Composer-Upgrade 1.0.0](docs/operations/upgrade-1.0.0.md) · [Bisher veröffentlichte Ausgabe 0.9.0](https://github.com/Klaus-Feldmann/SemanticWikiSchema/releases/tag/v0.9.0) · [Release notes](RELEASE-NOTES.md)
+[Composer-Upgrade 1.0.4](docs/operations/upgrade-1.0.4.de.md) · [Vorherige öffentliche Version 1.0.0](https://github.com/Klaus-Feldmann/SemanticWikiSchema/releases/tag/v1.0.0) · [Versionshinweise](RELEASE-NOTES.de.md)
+
+Optional [WikiBaseBridge](https://github.com/Klaus-Feldmann/WikiBaseBridge).

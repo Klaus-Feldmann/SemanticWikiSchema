@@ -26,7 +26,7 @@ def main():
         names=archive.namelist();assert not any('/node_modules/'in n or n.endswith('/node_modules') or '/vendor/'in n or n.endswith('.DS_Store')for n in names)
         assert not any(stat.S_ISLNK(item.external_attr >> 16) for item in archive.infolist())
         entries={n[len('SemanticWikiSchema/'):]:archive.read(n)for n in names if not n.endswith('/')}
-    required=['extension.json','composer.json','src/SWSExtension.php','SchemaBaseBridge/extension.json','resources/ext.sws/dist/sws.js','graph-explorer/envendpoint.html','graph-explorer-dev/source/swsSchemaQueries.js','publication/DISTRIBUTION-SHA256SUMS']
+    required=['extension.json','composer.json','src/SWSExtension.php','resources/ext.sws/dist/sws.js','graph-explorer/envendpoint.html','graph-explorer-dev/source/swsSchemaQueries.js','publication/DISTRIBUTION-SHA256SUMS']
     for name in required:assert name in entries,name
     lines=entries['publication/DISTRIBUTION-SHA256SUMS'].decode().splitlines()
     assert {line.split('  ',1)[1] for line in lines} == set(entries) - {'publication/DISTRIBUTION-SHA256SUMS'}

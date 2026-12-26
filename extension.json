@@ -2,7 +2,7 @@
 	"name": "SemanticWikiSchema",
 	"type": "semantic",
 	"namemsg": "sws-name",
-	"version": "1.0.0",
+	"version": "1.0.4",
 	"author": "Softwaredesign und Weiterentwicklung des Forks: [https://aufeinwort.info/ Klaus Feldmann / AufEinWort], Programmierung: ChatGPT/Sophos. Basiert auf [https://neowiki.ai NeoWiki] von [https://professional.wiki/ Professional Wiki], [https://www.entropywins.wtf/mediawiki Jeroen De Dauw], Morne Alberts, [https://www.mediawiki.org/wiki/User:Alistair3149 Alistair3149] und [https://github.com/ProfessionalWiki/NeoWiki/graphs/contributors?all=1 weiteren Mitwirkenden].",
 	"url": "https://github.com/Klaus-Feldmann/SemanticWikiSchema",
 	"license-name": "GPL-2.0-or-later",
@@ -33,7 +33,10 @@
 	"ParsoidModules": [
 		{
 			"name": "SWSClassifications",
-			"domProcessors": [ "AEWI\\SWS\\EntryPoints\\SchemaWikitextDomProcessor", "AEWI\\SWS\\EntryPoints\\ClassificationDomProcessor" ]
+			"domProcessors": [
+				"AEWI\\SWS\\EntryPoints\\SchemaWikitextDomProcessor",
+				"AEWI\\SWS\\EntryPoints\\ClassificationDomProcessor"
+			]
 		}
 	],
 	"Hooks": {
@@ -41,14 +44,16 @@
 		"ExtensionTypes": "AEWI\\SWS\\EntryPoints\\SWSHooks::onExtensionTypes",
 		"RestCheckCanExecute": "AEWI\\SWS\\EntryPoints\\REST\\BrowserSessionAccess::onRestCheckCanExecute",
 		"MediaWikiServices": [
-			"AEWI\\SWS\\EntryPoints\\SWSHooks::onMediaWikiServices",
-			"AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onServices"
+			"AEWI\\SWS\\EntryPoints\\SWSHooks::onMediaWikiServices"
 		],
 		"LoadExtensionSchemaUpdates": "AEWI\\SWS\\EntryPoints\\SWSHooks::onLoadExtensionSchemaUpdates",
 		"ParserOptionsRegister": "AEWI\\SWS\\EntryPoints\\SWSHooks::onParserOptionsRegister",
 		"PageRenderingHash": "AEWI\\SWS\\EntryPoints\\SWSHooks::onPageRenderingHash",
 		"EditFormPreloadText": "AEWI\\SWS\\EntryPoints\\FieldPageLinks::onEditFormPreloadText",
-		"ParserFirstCallInit": "AEWI\\SWS\\EntryPoints\\SWSHooks::onParserFirstCallInit",
+		"ParserFirstCallInit": [
+			"AEWI\\SWS\\EntryPoints\\SWSHooks::onParserFirstCallInit",
+			"AEWI\\SWS\\Integration\\WikiBase\\IntegrationHooks::parser"
+		],
 		"InternalParseBeforeLinks": "AEWI\\SWS\\EntryPoints\\PageClassification::onInternalParseBeforeLinks",
 		"ParserAfterTidy": "AEWI\\SWS\\EntryPoints\\SWSHooks::onParserAfterTidy",
 		"OutputPageParserOutput": "AEWI\\SWS\\EntryPoints\\SWSHooks::onOutputPageParserOutput",
@@ -72,7 +77,8 @@
 		"BeforePageDisplay": [
 			"AEWI\\SWS\\EntryPoints\\SWSHooks::onBeforePageDisplay",
 			"AEWI\\SWS\\EntryPoints\\SWSHooks::onConfigPageBeforePageDisplay",
-			"AEWI\\SWS\\EntryPoints\\PrefixSearchHooks::onBeforePageDisplay"
+			"AEWI\\SWS\\EntryPoints\\PrefixSearchHooks::onBeforePageDisplay",
+			"AEWI\\SWS\\Integration\\WikiBase\\IntegrationHooks::display"
 		],
 		"DifferenceEngineRenderRevisionAddParserOutput": "AEWI\\SWS\\EntryPoints\\SWSHooks::onDifferenceEngineRenderRevisionAddParserOutput",
 		"SpecialPage_initList": "AEWI\\SWS\\EntryPoints\\SWSHooks::onSpecialPageInitList",
@@ -82,7 +88,10 @@
 		"AlternateEdit": "AEWI\\SWS\\EntryPoints\\SWSHooks::onAlternateEdit",
 		"SidebarBeforeOutput": "AEWI\\SWS\\EntryPoints\\SWSHooks::onSidebarBeforeOutput",
 		"SkinTemplateNavigation::Universal": "AEWI\\SWS\\EntryPoints\\SWSHooks::onSkinTemplateNavigationUniversal",
-		"ScribuntoExternalLibraries": "AEWI\\SWS\\EntryPoints\\SWSHooks::onScribuntoExternalLibraries",
+		"ScribuntoExternalLibraries": [
+			"AEWI\\SWS\\EntryPoints\\SWSHooks::onScribuntoExternalLibraries",
+			"AEWI\\SWS\\Integration\\WikiBase\\IntegrationHooks::lua"
+		],
 		"HtmlPageLinkRendererBegin": "AEWI\\SWS\\EntryPoints\\SWSHooks::onHtmlPageLinkRendererBegin",
 		"ChangesListInitRows": "AEWI\\SWS\\EntryPoints\\SWSHooks::onChangesListInitRows",
 		"getUserPermissionsErrors": "AEWI\\SWS\\EntryPoints\\SWSHooks::onGetUserPermissionsErrors",
@@ -98,11 +107,12 @@
 			"AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onRevisionDataUpdates",
 			"AEWI\\SWS\\EntryPoints\\PageClassification::onRevisionDataUpdates"
 		],
-		"SMW::Store::BeforeDataUpdateComplete": "AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onBeforeStore",
 		"PageMoveComplete": "AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onPageMoveComplete",
 		"LinksUpdate": "AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onLinksUpdate",
-		"SMW::Store::AfterDataUpdateComplete": "AEWI\\SWS\\EntryPoints\\Processing\\ProcessingHooks::onAfterStore",
-		"SkinPageReadyConfig": "AEWI\\SWS\\EntryPoints\\PrefixSearchHooks::onSkinPageReadyConfig"
+		"SkinPageReadyConfig": "AEWI\\SWS\\EntryPoints\\PrefixSearchHooks::onSkinPageReadyConfig",
+		"SWSRegistration": [
+			"AEWI\\SWS\\Integration\\WikiBase\\IntegrationHooks::register"
+		]
 	},
 	"JobClasses": {
 		"swsGraphRebuild": {
@@ -114,8 +124,7 @@
 			"needsPage": false
 		},
 		"swsFieldPageSearchRefresh": "AEWI\\SWS\\EntryPoints\\Jobs\\FieldPageSearchRefreshJob",
-		"swsSchemaWikitextRefresh": "AEWI\\SWS\\EntryPoints\\Jobs\\SchemaWikitextRefreshJob",
-		"swsWikidataRegistrationRefresh": "AEWI\\SWS\\EntryPoints\\Jobs\\WikidataRegistrationRefreshJob"
+		"swsSchemaWikitextRefresh": "AEWI\\SWS\\EntryPoints\\Jobs\\SchemaWikitextRefreshJob"
 	},
 	"ContentHandlers": {
 		"SWSSubject": "AEWI\\SWS\\EntryPoints\\Content\\SubjectContentHandler",
@@ -277,10 +286,6 @@
 			"value": "store",
 			"description": "Defaults to store: refresh all bindings on processing a save and persist results in each Subject. The optional cache mode keeps the previous source resolution and its cache."
 		},
-		"WikiSchemaSmwMapping": {
-			"description": "Optional explicit SMW property mappings by schema, URL subobject names and descriptionProperty. Unspecified system names use content-language MediaWiki messages. Reprocess affected pages after changing stored names.",
-			"value": []
-		},
 		"SWSEnableDevelopmentUI": {
 			"description": "Whether development UIs should be enabled",
 			"value": false
@@ -374,17 +379,22 @@
 	"ExtensionMessagesFiles": {
 		"SWSAliases": "i18n/_Aliases.php",
 		"SWSNamespaces": "i18n/_Namespaces.php",
-		"SWSMagic": "i18n/_Magic.php"
+		"SWSMagic": "i18n/_Magic.php",
+		"SWSWikidataMagic": "integrations/Wikidata.i18n.magic.php"
 	},
 	"RestRoutes": [
 		{
 			"path": "/sws/v0/saved-schema-table",
-			"method": [ "GET" ],
+			"method": [
+				"GET"
+			],
 			"factory": "AEWI\\SWS\\SWSExtension::newGetSavedSchemaTableApi"
 		},
 		{
 			"path": "/sws/v0/schema-table/{schema}",
-			"method": [ "GET" ],
+			"method": [
+				"GET"
+			],
 			"class": "AEWI\\SWS\\EntryPoints\\REST\\GetSchemaTableApi"
 		},
 		{
@@ -701,6 +711,16 @@
 				"GET"
 			],
 			"factory": "AEWI\\SWS\\SWSExtension::newExportLegacySchemaRdfApi"
+		},
+		{
+			"path": "/swsbase/v1/page/{pageId}/export",
+			"method": "GET",
+			"class": "AEWI\\SWS\\Integration\\WikiBase\\ExportPageDataViewApi"
+		},
+		{
+			"path": "/swsbase/v1/subject/{subjectId}/export",
+			"method": "GET",
+			"class": "AEWI\\SWS\\Integration\\WikiBase\\ExportSubjectDataViewApi"
 		}
 	],
 	"ResourceFileModulePaths": {
@@ -712,7 +732,9 @@
 			"scripts": [
 				"resources/schemaTable/schemaTable.js"
 			],
-			"styles": [ "resources/schemaTable/schemaTable.css" ],
+			"styles": [
+				"resources/schemaTable/schemaTable.css"
+			],
 			"dependencies": [
 				"mediawiki.util"
 			],
@@ -1440,12 +1462,9 @@
 				"sws-wikitext-render-loading",
 				"sws-notes-allow",
 				"sws-notes-type",
-				"sws-notes-annotate",
-				"sws-notes-smw-help",
 				"sws-notes-add",
 				"sws-notes-label",
 				"sws-notes-source-label",
-				"sws-notes-property-suffix",
 				"sws-notes-source-unavailable",
 				"sws-notes-source-missing",
 				"sws-notes-source-unsupported",
@@ -1523,7 +1542,11 @@
 		"swsimages": "AEWI\\SWS\\EntryPoints\\Api\\ApiImages",
 		"swsrenderwikitext": "AEWI\\SWS\\EntryPoints\\Api\\ApiRenderWikitext",
 		"swsfields": "AEWI\\SWS\\EntryPoints\\Api\\ApiFieldValues",
-		"swsprocessingstatus": "AEWI\\SWS\\EntryPoints\\Api\\ApiProcessingStatus"
+		"swsprocessingstatus": "AEWI\\SWS\\EntryPoints\\Api\\ApiProcessingStatus",
+		"swsbaseidentity": "AEWI\\SWS\\Integration\\WikiBase\\ApiIdentity",
+		"swsbasevalues": "AEWI\\SWS\\Integration\\WikiBase\\ApiExternalValues",
+		"swsbasedataview": "AEWI\\SWS\\Integration\\WikiBase\\ApiDataView",
+		"swsbaseproperties": "AEWI\\SWS\\Integration\\WikiBase\\ApiPropertyBindings"
 	},
 	"TrackingCategories": [
 		"sws-entity-description-missing-category",

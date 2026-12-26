@@ -130,14 +130,14 @@ d4check( $properties['sws_labels'] === ['Eigener Feldwert'], 'Metadata does not 
 $relations = $reflection->getMethod('withoutForeignTargets')->invoke($updater,$subject->getTypedRelations());
 d4check( $relations->relations[0]->targetId->text === 'E2', 'Neo4j relation target uses the canonical ID, avoiding an old-ID stub' );
 // Complete-view JSON/RDF preserve the same own metadata, typed schema and effective values.
-$viewSubject = \SWSBaseBridge\DataViewAssembler::subject( $subject, $schema, ['fields'=>[]], static fn($id)=>['id'=>$id,'status'=>'unavailable'] );
+$viewSubject = \AEWI\SWS\Integration\WikiBase\DataViewAssembler::subject( $subject, $schema, ['fields'=>[]], static fn($id)=>['id'=>$id,'status'=>'unavailable'] );
 d4check( (array)$viewSubject['labels'] === $terms->labels && $viewSubject['schemaIdentity']['id'] === 'S1', 'Complete JSON view preserves entity and schema metadata' );
 $view = ['page'=>['id'=>12,'title'=>'Test','url'=>'https://wiki.example/wiki/Test'],'subjects'=>[$viewSubject]];
-$complete = (new \SWSBaseBridge\DataViewRdfProjector($ns))->project($view);
+$complete = (new \AEWI\SWS\Integration\WikiBase\DataViewRdfProjector($ns))->project($view);
 d4check( count( $find( $complete, 'https://wiki.example/entity/E1', RdfNamespaces::RDFS.'label' ) ) === 2, 'Complete RDF view contains own language-tagged labels' );
 d4check( $find( $complete, 'https://wiki.example/entity/E1', RdfNamespaces::RDF.'type' )[0]->object->value === 'https://wiki.example/schema-id/S1', 'Complete RDF view handles object-shaped schema ID references' );
-$foreignViewSubject = \SWSBaseBridge\DataViewAssembler::subject( $foreign, $schema, ['fields'=>[]], static fn($id)=>['id'=>$id,'status'=>'unavailable'] );
-$foreignComplete = (new \SWSBaseBridge\DataViewRdfProjector($ns))->project(['page'=>['id'=>13,'title'=>'Foreign','url'=>'https://wiki.example/wiki/Foreign'],'subjects'=>[$foreignViewSubject]]);
+$foreignViewSubject = \AEWI\SWS\Integration\WikiBase\DataViewAssembler::subject( $foreign, $schema, ['fields'=>[]], static fn($id)=>['id'=>$id,'status'=>'unavailable'] );
+$foreignComplete = (new \AEWI\SWS\Integration\WikiBase\DataViewRdfProjector($ns))->project(['page'=>['id'=>13,'title'=>'Foreign','url'=>'https://wiki.example/wiki/Foreign'],'subjects'=>[$foreignViewSubject]]);
 d4check( $find( $foreignComplete, 'https://wiki.example/entity/E2', RdfNamespaces::RDF.'type' )[0]->object->value === 'https://wiki.example/schema-source-id/remote/S1', 'Complete export keeps foreign source even with resolved schema identity metadata' );
 $labelResult = \AEWI\SWS\Presentation\IdentityLabelResult::serialize(new \AEWI\SWS\Application\SubjectLabelLookupResult('E1','Gödel','Article'),$subject,'en');
 d4check($labelResult['label']==='Goedel'&&$labelResult['description']==='Mathematician','Label lookup presentation uses requested own language and description');

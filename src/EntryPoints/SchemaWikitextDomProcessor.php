@@ -64,6 +64,11 @@ final class SchemaWikitextDomProcessor extends DOMProcessor {
 			DOMDataUtils::getDataParsoid( $wrapper )->dsr = new DomSourceRange( null, null, null, null );
 			$wrapper->appendChild( $fragment );
 			$root->appendChild( $wrapper );
+			// Optional consumers of generated wikitext can process the appended DOM
+			// even when their own top-level Parsoid postprocessor has already run.
+			MediaWikiServices::getInstance()->getHookContainer()->run(
+				'SWSGeneratedWikitext', [ $extApi, $root, $wrapper ]
+			);
 		}
 	}
 

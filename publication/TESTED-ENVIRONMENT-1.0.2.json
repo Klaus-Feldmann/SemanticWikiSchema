@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-22",
+  "MediaWiki": "1.47.0",
+  "PHP": "8.5.12",
+  "SWS": "1.0.2",
+  "SchemaBaseBridge": "1.0.0-alpha.3",
+  "database": "SQLite test environment",
+  "runtimeEvidence": [
+    "Native schema migration on SWS 1.0.1 then loading SWS 1.0.2: old schema revision preserved, only legacy annotation flag removed, strict validation passed, repeat migration no-op.",
+    "Bridge passes 3–7 native regression contracts.",
+    "Class 0.3.0-alpha.3 in both extension load orders.",
+    "UAI 0.6.0-alpha.7 native diagnostic contract with OAuth.",
+    "Vue build and 8 field-note frontend tests.",
+    "PHP syntax lint."
+  ],
+  "productionVerification": "Pending; no production migration or installation performed."
+}

@@ -38,7 +38,7 @@ final class ProcessingHooks {
             return;
         }
         // Retain content-handler updates, indexing and other extensions' work. Only the incomplete
-        // LinksUpdate (including pageprops and its SMW callback) is replaced by a complete worker.
+        // LinksUpdate (including pageprops) is replaced by a complete worker.
         $updates = array_values( array_filter( $updates, static fn ( $update ) => !$update instanceof LinksUpdate ) );
         // The outer worker publishes the final sealed output after its source-only revision.
         // Deferred updates outside this scope may queue a final pass; its signed receipt skips fetch.
@@ -49,16 +49,6 @@ final class ProcessingHooks {
 
     public static function onParserBeforeInternalParse( Parser $parser, string &$text, $stripState ): void {
         ProcessingContext::current()?->observe( $parser );
-        $title = $parser->getTitle();
-        if ( !$title->canExist() || !InternalPageProcessor::manages( $title ) || !MediaWikiServices::getInstance()->hasService( 'SMW.ObjectCache' ) ) { return; }
-        // SMW can otherwise write from ParserAfterTidy during a purge, before validation. Consume
-        // its one-shot purge marker and route that update through our normal complete worker.
-        $cache = MediaWikiServices::getInstance()->getService( 'SMW.ObjectCache' );
-        $key = smwfCacheKey( \SMW\MediaWiki\Hooks\ArticlePurge::CACHE_NAMESPACE, $title->getArticleID() );
-        if ( $cache->get( $key ) ) {
-            $cache->delete( $key );
-            if ( ProcessingContext::current() === null ) { self::queue( $title ); }
-        }
     }
 
     public static function onLinksUpdate( $update ): void {
@@ -68,30 +58,7 @@ final class ProcessingHooks {
             self::queue( $title );
             throw new ProcessingIncomplete( 'SemanticWikiSchema: stale/incomplete links update refused before table writes.' );
         }
-    }
-
-    public static function onBeforeStore( $store, $data ): void {
-        $title = $data->getSubject()->getTitle();
-        if ( !$title || !InternalPageProcessor::manages( $title ) ) { return; }
-        $stamp = $data->getExtensionData( ProcessingResult::STAMP );
-        if ( !ProcessingResult::isCurrent( $title, $stamp ) ) {
-            $queued = self::queue( $title );
-            throw new ProcessingIncomplete( 'SemanticWikiSchema: incomplete/stale SMW update refused' .
-                ( $queued ? '; complete refresh queued.' : '.' ) );
-        }
-        if ( ( $stamp['semanticHash'] ?? null ) !== ProcessingResult::semanticHash( $data ) ) {
-            // Do not create a fresh self-repeating job for a deterministic integration error.
-            ProcessingState::record( $title, 'failed', $stamp['revision'] );
-            throw new ProcessingIncomplete( 'SemanticWikiSchema: prepared semantic assertions changed before persistence.' );
-        }
-    }
-
-    public static function onAfterStore( $store, $data ): void {
-        $title = $data->getSubject()->getTitle();
-        $stamp = $data->getExtensionData( ProcessingResult::STAMP );
-        if ( $title && ProcessingResult::isCurrent( $title, $stamp ) ) {
-            ProcessingState::record( $title, ProcessingResult::semanticHash( $data ) === ProcessingResult::semanticHash( null ) ? 'complete-empty' : 'complete', $stamp['revision'], $stamp, 'smw-store' );
-        }
+        CategoryReconciliation::observe( $title, $update->getParserOutput() );
     }
 
     public static function onPageMoveComplete( $old, $new, $user, $pageid, $redirid, $reason, $revision ): void {
@@ -99,9 +66,5 @@ final class ProcessingHooks {
         if ( InternalPageProcessor::manages( $title ) ) { self::queue( $title, Title::newFromLinkTarget( $old ) ); }
     }
 
-    public static function onServices( MediaWikiServices $services ): void {
-        if ( $services->hasService( 'SMW.ContentParserFactory' ) ) {
-            $services->addServiceManipulator( 'SMW.ContentParserFactory', static fn ( $factory ) => new SmwContentParserFactory( $factory ) );
-        }
-    }
+
 }

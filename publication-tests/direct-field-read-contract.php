@@ -10,7 +10,7 @@ use CollectorHarness\State as D;
 use MediaWiki\Context\TestContext;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Title\Title;
-use AEWI\SWS\Application\Semantic\{ FieldSnapshot, AnnotationPlanner, FieldNoteAnnotations };
+use AEWI\SWS\Application\Semantic\FieldSnapshot;
 use AEWI\SWS\Domain\Schema\{ PropertyDefinition, PropertyDefinitions, PropertyName, Schema, SchemaName };
 use AEWI\SWS\Domain\Statement;
 use AEWI\SWS\Domain\Subject\StatementList;
@@ -35,10 +35,10 @@ $n=0;
 function dcheck(bool $ok,string $why): void { global $n; $n++; if(!$ok)throw new RuntimeException($why); }
 function drefuse(callable $f,string $why): void { try{$f();}catch(RuntimeException|InvalidArgumentException){dcheck(true,$why);return;}throw new RuntimeException($why); }
 D::$mode='store';D::$publish=true;D::$publishedId=null;D::$denied=[];D::$requests=[];D::$identityLookups=0;
-$properties['Ort']=PropertyDefinition::fromJson(['type'=>'text','externalProperty'=>['source'=>'wikidata','id'=>'P19'],'fieldNotes'=>['type'=>'wikitext','annotate'=>true]],$registry);
+$properties['Ort']=PropertyDefinition::fromJson(['type'=>'text','externalProperty'=>['source'=>'wikidata','id'=>'P19'],'fieldNotes'=>['type'=>'wikitext']],$registry);
 foreach(['Aktiv'=>'boolean','Anzahl'=>'number'] as $name=>$type){$properties[$name]=PropertyDefinition::fromJson(['type'=>$type],$registry);}
 $properties['Datum']=PropertyDefinition::fromJson(['type'=>'historicalDate','externalProperty'=>['source'=>'wikidata','id'=>'P569']],$registry);
-$properties['Bild']=PropertyDefinition::fromJson(['type'=>'image','externalProperty'=>['source'=>'wikidata','id'=>'P18'],'fieldNotes'=>['type'=>'text','annotate'=>true]],$registry);
+$properties['Bild']=PropertyDefinition::fromJson(['type'=>'image','externalProperty'=>['source'=>'wikidata','id'=>'P18'],'fieldNotes'=>['type'=>'text']],$registry);
 $properties['Vorlage']=PropertyDefinition::fromJson(['type'=>'wikitext','wikitext'=>'[[Kategorie:Nicht beim Lesen setzen]]'],$registry);
 SWSExtension::$schema=new Schema(new SchemaName('Person'),' ',new PropertyDefinitions($properties),false);
 $time=['name'=>'Datum','source'=>'wikidata','propertyId'=>'P569','entityId'=>'Q41390','propertyType'=>'historicalDate','status'=>'resolved','values'=>[
@@ -93,19 +93,8 @@ dcheck($lua->getAll('Ort')===[[1=>'Gespeicherter Ort']],'Lua one-based list');
 dcheck($lua->getValue('Aktiv')===[false]&&$lua->getValue('Anzahl')===[7],'Lua boolean and number types');
 $lf=$lua->collectFields(['field'=>'Ort'])[0];
 dcheck($lf['fields'][1]['values'][1]['metadata']['kind']==='text'&&$lf['fields'][1]['authorNote']==='Forschungsnotiz','Lua typed fields and notes');
-$view=(new \SWSBaseBridge\DataViewLookup($context))->read($title,'de');$vf=array_column($view['subjects'][0]['fields'],null,'name');
+$view=(new \AEWI\SWS\Integration\WikiBase\DataViewLookup($context))->read($title,'de');$vf=array_column($view['subjects'][0]['fields'],null,'name');
 dcheck($vf['Ort']['effectiveValues'][0]['value']===$fields['Ort']['values'][0]['value'],'View and direct field agree');
-$reader=FieldSnapshot::reader(SWSExtension::$schema,$subject,fn()=>SourceFieldLookup::read($context,$title,$subject,SWSExtension::$schema,'de'));
-$smw=$reader->collectForAnnotations();$plan=(new AnnotationPlanner(['properties'=>[]]))->build($smw);
-dcheck(in_array('Ort=Gespeicherter Ort',$plan->rows,true)&&!str_contains(implode('\n',$plan->rows),'unavailable'),'SMW uses value not error');
-$notes=(new FieldNoteAnnotations())->build($smw,['properties'=>[]]);
-dcheck(in_array('Ort (AM)=Forschungsnotiz',$notes,true)&&count(array_filter($notes,fn($v)=>str_contains($v,'unavailable')))===1,'SMW separate notes once');
-
-$user=new \MediaWiki\User\User();
-(new \AEWI\SWS\EntryPoints\Semantic\AutomaticAnnotations())->apply($title,new \MediaWiki\Parser\ParserOutput([]),$parser,SWSExtension::$schema,
- new \AEWI\SWS\Domain\Page\PageSubjects($subject,new \AEWI\SWS\Domain\Subject\SubjectMap()),$subject,$user,fn()=>SWSExtension::$schema);
-$automatic=\AEWI\SWS\EntryPoints\Semantic\SmwAnnotationApplier::$plan;
-dcheck(in_array('Ort=Gespeicherter Ort',$automatic->rows,true)&&in_array('Ort (AM)=Forschungsnotiz',$automatic->rows,true),'Actual AutomaticAnnotations uses shared local reader and note planner');
 $manual=$subject->withStatements(new StatementList([new Statement(new PropertyName('Ort'),'text',new StringValue('Forschungsstand'))]));setStorePage($manual);
 $m=(new EffectiveFieldLookup($context))->read($title,['field'=>'Ort'])['fields'][0];
 dcheck($m['values'][0]['value']==='Forschungsstand'&&$m['values'][0]['origin']==='own'&&$m['sourceStatus']==='unavailable','Own wins without hiding source status');
@@ -138,14 +127,6 @@ readStoreSnapshot(storedAttempt([storeField('Ort','wikibase-local','Q1')],[]));D
 $private=(new EffectiveFieldLookup($context))->read($title,['field'=>'Ort']);
 dcheck($private['fields'][0]['values']===[]&&$private['fields'][0]['external']['reason']==='source-not-readable','Direct local Wikibase permission redaction');
 dcheck(!str_contains(json_encode($private['fields']),'Gespeicherter Ort'),'Private source labels and last-attempt data not exposed');D::$denied=[];
-// Source-only image warnings must also be available to the annotation projection.
-SWSExtension::$schema=new Schema(new SchemaName('Person'),' ',new PropertyDefinitions(['Bild'=>$properties['Bild']]),false);
-$badImage=$image;$badImage['status']='unavailable';$badImage['values']=[];
-$imageSubject=readStoreSnapshot(storedAttempt([$badImage],[], $initial,103));
-(new \AEWI\SWS\EntryPoints\Semantic\AutomaticAnnotations())->apply($title,new \MediaWiki\Parser\ParserOutput([]),$parser,SWSExtension::$schema,
- new \AEWI\SWS\Domain\Page\PageSubjects($imageSubject,new \AEWI\SWS\Domain\Subject\SubjectMap()),$imageSubject,$user,fn()=>SWSExtension::$schema);
-$imagePlan=\AEWI\SWS\EntryPoints\Semantic\SmwAnnotationApplier::$plan;
-dcheck(count($imagePlan->rows)===1&&str_starts_with($imagePlan->rows[0],'Bild (AM)=')&&str_contains($imagePlan->rows[0],'unavailable'),'Image-only source warning from local stock without scalar image annotation');
 dcheck(D::$requests===[]&&D::$identityLookups===0,'Zero D4 store source/identity requests');
 
 // Optional cache operation still resolves sources; an own-only projection never does.
@@ -170,4 +151,4 @@ $ownContext=new \AEWI\SWS\EntryPoints\Processing\ProcessingContext($title);
 $ownContext->run(function()use($mf,$mp,$ownContext){
  dcheck($mf->handle($mp,'Nicht vorhandenes SWS-Feld')===''&&$ownContext->failure!==null,'SWS parser function explicitly records own lookup failure');
 });
-echo "$n D4 direct/API/parser/Lua/SMW consistency checks passed (controlled host, no live database).\n";
+echo "$n D4 direct/API/parser/Lua consistency checks passed (controlled host, no live database).\n";

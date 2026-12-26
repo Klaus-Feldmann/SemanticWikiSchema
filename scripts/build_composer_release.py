@@ -52,6 +52,12 @@ def main():
         'composer-upgrade.py': files['installer/composer-upgrade.py'],
         'COPYING': files['COPYING'],
     }
+    for filename, source_path in {
+        'RemoveLegacyFieldNoteAnnotations.php': 'maintenance/RemoveLegacyFieldNoteAnnotations.php',
+        'INSTALLATION.de.md': f'docs/operations/upgrade-{version}.de.md',
+    }.items():
+        if source_path in files:
+            payload[filename] = files[source_path]
     with ZipFile(args.output / upgrade, 'w', compression=ZIP_DEFLATED) as archive:
         for name, data in payload.items():
             archive.writestr(f'{package}-Composer-Upgrade/{name}', data)

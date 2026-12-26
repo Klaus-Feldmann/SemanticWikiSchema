@@ -40,7 +40,6 @@ S::$queued=[];
 $collected=count(S::$collected);$saves=S::$page->saveCalls;$processor->refresh($title);
 d5check(count(S::$collected)===$collected&&S::$page->saveCalls===$saves,'Metadata-only refresh makes no source request or source-only revision');
 d5check(ProcessingResult::isCurrent($title,end(S::$published)['known-revision-output']->getExtensionData(ProcessingResult::STAMP)),'Metadata output receives a fresh exact-revision publication signature');
-d5check(S::$plans!==[],'SMW projection remains in the complete sealed processing path');
 // Subsequent source-schema label changes are reusable; full output stamps still become stale.
 $oldSchema=S::$schemaRevision;$schemaData=json_decode($oldSchema->getContent('main')->getText(),true);$schemaData['labels']=['de'=>'Personen'];
 $newSchema=new RevisionRecord(150,901,['main'=>new SchemaContent(json_encode($schemaData))],$oldSchema->getId());

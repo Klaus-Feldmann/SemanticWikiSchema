@@ -54,15 +54,9 @@ final class UserWikitextProcessor {
                 }
                 // Source/template sort keys take priority when the same category is repeated.
                 $existingCategories = $output->getCategoryMap();
-                $existingSemantic = $output->getExtensionData( 'smwdata' );
-                $fieldSemantic = $rendered->getExtensionData( 'smwdata' );
                 $output->mergeTrackingMetaDataFrom( $rendered );
                 $output->mergeHtmlMetaDataFrom( $rendered );
                 foreach ( $existingCategories as $category => $sort ) { $output->addCategory( (string)$category, $sort ); }
-                if ( $existingSemantic !== null ) {
-                    if ( $fieldSemantic !== null ) { $existingSemantic->importDataFrom( $fieldSemantic ); }
-                    $output->setExtensionData( 'smwdata', $existingSemantic );
-                } elseif ( $fieldSemantic !== null ) { $output->setExtensionData( 'smwdata', $fieldSemantic ); }
             }
         }
     }

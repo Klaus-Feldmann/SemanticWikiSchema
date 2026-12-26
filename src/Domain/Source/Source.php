@@ -13,7 +13,7 @@ use AEWI\SWS\Domain\Subject\SubjectMap;
 
 /**
  * Where a Subject comes from (ADR 23). The local revision slot is one Source; an extension may register
- * others — another wiki of a farm, an on-wiki SMW or Wikibase store, a remote instance.
+ * others — another wiki of a farm, a local Wikibase store, a remote instance.
  *
  * A Source is the authority on its own Subjects: how to fetch one, what its localIds look like, which
  * Schemas it offers, and whether it may be edited. Generic code never reaches past this contract into a

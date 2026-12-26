@@ -3,8 +3,8 @@
 declare( strict_types = 1 );
 namespace AEWI\SWS\Tests\Application\Images;
 use PHPUnit\Framework\TestCase;
-use SWSBaseBridge\ImageClaimView;
-require_once __DIR__ . '/../../../../SchemaBaseBridge/src/ImageClaimView.php';
+use AEWI\SWS\Integration\WikiBase\ImageClaimView;
+require_once __DIR__ . '/../../../../src/Integration/WikiBase/ImageClaimView.php';
 class ImageClaimViewTest extends TestCase {
 	private function claim( string $name, string $rank = 'normal' ): array {
 		return [ 'rank' => $rank, 'mainsnak' => [ 'snaktype' => 'value', 'datatype' => 'commonsMedia', 'datavalue' => [ 'type' => 'string', 'value' => $name ] ] ];

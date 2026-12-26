@@ -21,7 +21,7 @@ $check=function(mixed $value)use(&$check,&$count,$root,$extension):void {
     $count++;
 };
 foreach(['callback','Hooks','JobClasses','ContentHandlers','SearchMappings','SpecialPages','RestRoutes','APIModules']as$key)$check($extension[$key]??[]);
-foreach(['src','maintenance','SchemaBaseBridge/src','tests/RedHerb/src']as$dir) {
+foreach(['src','maintenance','tests/RedHerb/src']as$dir) {
     foreach(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/'.$dir))as$file) {
         if (!$file->isFile()||$file->getExtension()!=='php')continue;
         if (preg_match('/\bProfessionalWiki\\\\|\bprofessionalwiki\\\\/',file_get_contents($file->getPathname()))) { throw new RuntimeException('Active old namespace: '.$file->getPathname()); }

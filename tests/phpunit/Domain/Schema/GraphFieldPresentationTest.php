@@ -3,7 +3,7 @@
 declare( strict_types = 1 );
 namespace AEWI\SWS\Tests\Domain\Schema;
 
-use SWSBaseBridge\GraphFieldPresentation;
+use AEWI\SWS\Integration\WikiBase\GraphFieldPresentation;
 use PHPUnit\Framework\TestCase;
 use AEWI\SWS\Domain\Schema\PropertyDefinition;
 use AEWI\SWS\Domain\Schema\PropertyDefinitions;
@@ -11,8 +11,8 @@ use AEWI\SWS\Domain\Schema\Schema;
 use AEWI\SWS\Domain\Schema\SchemaName;
 use AEWI\SWS\Tests\Data\TestSources;
 
-require_once __DIR__ . '/../../../../SchemaBaseBridge/src/GraphFieldPresentation.php';
-require_once __DIR__ . '/../../../../SchemaBaseBridge/src/TimePresentation.php';
+require_once __DIR__ . '/../../../../src/Integration/WikiBase/GraphFieldPresentation.php';
+require_once __DIR__ . '/../../../../src/Integration/WikiBase/TimePresentation.php';
 
 class GraphFieldPresentationTest extends TestCase {
 	public function testPageTitlesArePreservedAlongsideTheirRdfIris(): void {

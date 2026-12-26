@@ -11,6 +11,6 @@ Für den Betreiber, der über die Installation dieser Fassung entscheidet.
 
 Die gebauten Browserdateien sind enthalten. **Node.js und npm sind auf dem Wikiserver nicht erforderlich.**
 
-SMW, Wikibase, Scribunto und Fuseki sind optionale Anbindungen. Für die lokale Dateneingabe mit SWS müssen sie nicht sämtlich installiert werden. Erweiterte Suchvorschläge hängen vom vorhandenen Suchsystem und dessen Konfiguration ab.
+Wikibase, Scribunto und Fuseki sind optionale Anbindungen. Für die lokale Dateneingabe mit SWS müssen sie nicht sämtlich installiert werden. Erweiterte Suchvorschläge hängen vom vorhandenen Suchsystem und dessen Konfiguration ab.
 
 [Vorschau und Erstinstallation](erstinstallation.md)

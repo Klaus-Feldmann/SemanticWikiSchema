@@ -18,14 +18,14 @@ namespace D2Harness {
         public static ?string $shortdesc = null;
 		public static ?\Closure $afterCollect = null;
 		public static ?\Closure $afterRender = null;
-		public static array $warnings = [];
+		public static array $warnings = [], $storedCategories = [], $processingRecords = [];
 	}
 }
 namespace MediaWiki\Revision { class SlotRecord { public const MAIN = 'main'; } }
 namespace MediaWiki\Registration {
 	class ExtensionRegistry {
 		public static function getInstance(): self { return new self(); }
-		public function isLoaded( string $name ): bool { return $name === 'SchemaBaseBridge' && \D2Harness\State::$bridge; }
+		public function isLoaded( string $name ): bool { return $name === 'WikiBaseBridge' && \D2Harness\State::$bridge; }
 	}
 }
 namespace MediaWiki\User {
@@ -57,7 +57,7 @@ namespace MediaWiki\Parser {
 	}
 	class ParserOutputLinkTypes { public const TEMPLATE = 1; }
 	class ParserOutput {
-		public array $data = [], $props = [], $links = [];
+		public array $data = [], $props = [], $links = [], $categories = [];
 		public function getContentHolderText(): string { return \D2Harness\State::$foreignHtml ?? (\D2Harness\State::$parserFailure ? '<strong class="error">Broken parser</strong>' : 'Complete'); }
 		public function getExtensionData( string $key ): mixed { return $this->data[$key] ?? null; }
 		public function setExtensionData( string $key, mixed $data ): void { $this->data[$key] = $data; }
@@ -65,8 +65,8 @@ namespace MediaWiki\Parser {
 		public function setPageProperty( string $key, mixed $data ): void { $this->props[$key] = $data; }
 		public function getLinkList( mixed $type ): array { return $this->links; }
 		public function updateCacheExpiry( int $expiry ): void {}
-		public function getCategoryNames(): array { return []; }
-		public function addCategory( string $name, string $sort ): void {}
+		public function getCategoryNames(): array { return array_keys( $this->categories ); }
+		public function addCategory( string $name, string $sort ): void { $this->categories[$name] = $sort; }
 		public function addTemplate( mixed $title, int $id, int $revision ): void { $this->links[] = [ 'link' => $title, 'revid' => $revision ]; }
 	}
 	class Parser {
@@ -81,7 +81,8 @@ namespace MediaWiki\Parser {
 		public function msg( mixed ...$args ): mixed { return new class { public function text(): string { return ''; } }; }
 	}
 }
-namespace MediaWiki\Deferred\LinksUpdate { class LinksUpdate {} }
+namespace MediaWiki\Deferred\LinksUpdate { class LinksUpdate {} class CategoryLinksTable { public const VIRTUAL_DOMAIN = 'virtual-links'; } }
+namespace { if ( !defined( 'NS_CATEGORY' ) ) { define( 'NS_CATEGORY', 14 ); } }
 namespace MediaWiki\Deferred {
 	class DeferredUpdates {
 		public static function addCallableUpdate( callable $callback ): void { \D2Harness\State::$queued[] = $callback; }
@@ -128,14 +129,17 @@ namespace MediaWiki {
 		}; }
 		public function getMainObjectStash(): mixed { return new class {
 			public function makeKey( mixed ...$args ): string { return implode( ':', $args ); }
-			public function set( mixed ...$args ): void {}
+			public function set( mixed ...$args ): void { \D2Harness\State::$processingRecords[] = $args[1]; }
 		}; }
 		public function getJobQueueGroup(): mixed { return new class { public function push( mixed $job ): void { \D2Harness\State::$queued[] = $job; } }; }
-		public function getConnectionProvider(): mixed { return new class { public function getPrimaryDatabase(): mixed { return new class {
+		public function getLanguageConverterFactory(): mixed { return new class { public function getLanguageConverter(): mixed { return new class { public function findVariantLink( &$name, &$target, $ignore ): void {} }; } }; }
+		public function getConnectionProvider(): mixed { return new class { public function getPrimaryDatabase( string $domain = '' ): mixed { return new class( $domain ) {
+            public function __construct( private string $domain ) {}
 			public function expr( mixed ...$args ): int { return 0; }
-			public function newSelectQueryBuilder(): mixed { return new class {
+			public function newSelectQueryBuilder(): mixed { return new class( $this->domain ) {
+                public function __construct( private string $domain ) {}
 				public function __call( string $name, array $args ): mixed { return $this; }
-				public function fetchFieldValues(): array { return [ 943 ]; }
+				public function fetchFieldValues(): array { return $this->domain === 'virtual-links' ? \D2Harness\State::$storedCategories : [ 943 ]; }
 			}; }
 		}; } }; }
 	}
@@ -164,7 +168,7 @@ namespace AEWI\SWS\EntryPoints\Semantic {
 		}
 	}
 }
-namespace SWSBaseBridge {
+namespace AEWI\SWS\Integration\WikiBase {
 	class ExternalValuesLookup {
 		public function __construct( mixed $context ) {}
 		public function read( mixed $title, array $params, mixed $dependencies, mixed $subject ): array {

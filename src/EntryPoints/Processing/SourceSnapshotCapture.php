@@ -30,8 +30,7 @@ final class SourceSnapshotCapture {
 	public function capture( Title $title, RevisionRecord $revision, PageSubjects $subjects, User $user, \Closure $resolveSchema ): array {
 		$context = new DerivativeContext( RequestContext::getMain() );
 		$context->setUser( $user );
-		$collector = \MediaWiki\Registration\ExtensionRegistry::getInstance()->isLoaded( 'SchemaBaseBridge' ) &&
-			class_exists( \SWSBaseBridge\SourceSnapshotCollector::class ) ? new \SWSBaseBridge\SourceSnapshotCollector( $context ) : null;
+		$collector = \AEWI\SWS\Integration\WikiBase\IntegrationHooks::available() ? new \AEWI\SWS\Integration\WikiBase\SourceSnapshotCollector( $context ) : null;
 		$lookup = MediaWikiServices::getInstance()->getRevisionLookup();
 		$snapshots = [];
 		foreach ( $subjects->getAllSubjects()->asArray() as $subject ) {

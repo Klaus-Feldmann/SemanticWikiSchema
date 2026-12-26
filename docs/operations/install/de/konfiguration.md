@@ -6,16 +6,14 @@ Für den Betreiber, der die erfolgreich installierte Erweiterung aktiviert. Folg
 $wgUseParsoidParser = true;
 
 wfLoadExtension( 'SemanticWikiSchema' );
-wfLoadExtension(
-    'SchemaBaseBridge',
-    "$IP/extensions/SemanticWikiSchema/SchemaBaseBridge/extension.json"
-);
+// Optional, independently installed:
+wfLoadExtension( 'WikiBaseBridge' );
 
 // Datenpflege unter dem Reiter Daten, ohne automatische Infobox im Artikel.
 $wgSWSAutoRenderMainSubject = false;
 ```
 
-SchemaBaseBridge wird mitgeliefert. Beide Komponenten jeweils nur einmal laden. Weitere gewünschte Erweiterungen nach deren eigener Anleitung laden.
+WikiBaseBridge wird bei Bedarf separat installiert. Weitere gewünschte Erweiterungen nach deren eigener Anleitung laden.
 
 Ohne zusätzliche Einstellungen gelten `store` als Quellenbetriebsart, aktiviertes PrefixSearch mit allen Namensräumen und die seitenbezogene Arbeitsweise (`SWSSubjectFirst = false`). Für die automatische Infobox kann `SWSAutoRenderMainSubject` stattdessen aktiviert werden.
 
@@ -28,7 +26,7 @@ $wgSWSAdditionalSubjectNamespaces = [ 828, NS_TEMPLATE, NS_MEDIAWIKI ];
 // $wgSWSSourceDataMode = 'cache';
 ```
 
-Die zusätzlichen Namensräume ergänzen die Inhaltsnamensräume. Gewünschte SMW-Annotationen dort erfordern zusätzlich die Freigabe dieser Namensräume in SMW. Die Benennung von Namensraum 0 folgt der Nachricht `MediaWiki:Article`.
+Die zusätzlichen Namensräume ergänzen die Inhaltsnamensräume.
 
 PrefixSearch verwendet das installierte Suchsystem. Die Namensraumauswahl allein garantiert keine beliebige Teilwortsuche; dafür sind die entsprechenden CirrusSearch-Funktionen und Einstellungen nötig.
 

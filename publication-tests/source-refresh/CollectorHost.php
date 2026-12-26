@@ -4,6 +4,7 @@ declare( strict_types = 1 );
 
 namespace CollectorHarness {
 	class State {
+        public static bool $bridgeEnabled = true;
 		public static array $entities = [], $requests = [], $cache = [], $cachedQ = [], $failIds = [], $denied = [];
 		public static bool $localEnabled = true;
 		public static int $cacheCalls = 0;
@@ -57,7 +58,7 @@ namespace MediaWiki\Api {
 namespace MediaWiki\Registration {
 	class ExtensionRegistry {
 		public static function getInstance(): self { return new self(); }
-		public function isLoaded( string $name ): bool { return $name === 'UnlinkedWikibase' || $name === 'WikibaseRepository' && \CollectorHarness\State::$localEnabled; }
+		public function isLoaded( string $name ): bool { return $name === 'WikiBaseBridge' && \CollectorHarness\State::$bridgeEnabled || $name === 'WikibaseRepository' && \CollectorHarness\State::$localEnabled; }
 	}
 }
 namespace MediaWiki\Title {
@@ -101,7 +102,7 @@ namespace MediaWiki {
 	class MediaWikiServices {
 		public static function getInstance(): self { return new self(); }
 		public function getUserFactory(): mixed { return new class { public function newFromUserIdentity($identity): mixed { return $identity; } }; }
-		public function getMainConfig(): mixed { return new class { public function get( string $key ): mixed { return match ( $key ) { 'WikiSchemaSmwMapping' => [], 'SWSSourceDataMode' => \CollectorHarness\State::$mode, 'SWSBaseBridgeLocalSiteId' => 'aewi', 'Server' => 'https://local.example', default => null }; } }; }
+		public function getMainConfig(): mixed { return new class { public function get( string $key ): mixed { return match ( $key ) { 'WikiSchemaSmwMapping' => [], 'SWSSourceDataMode' => \CollectorHarness\State::$mode, 'WikiBaseBridgeLocalSiteId' => 'aewi', 'Server' => 'https://local.example', default => null }; } }; }
 		public function getContentLanguage(): mixed { return new class { public function getCode(): string { return 'de'; } }; }
 		public function getPageProps(): mixed { return new class { public function getProperties( mixed $title, string $name ): array {
 			if ( $name === 'shortdesc' ) { return \CollectorHarness\State::$shortdesc === null ? [] : [ 943 => \CollectorHarness\State::$shortdesc ]; }

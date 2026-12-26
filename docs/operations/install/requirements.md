@@ -14,7 +14,7 @@ For the wiki operator deciding whether to install this release.
 | Skin | Vector 2022 is the tested UI. The forms are designed for tablet/desktop input, with a 12-inch tablet as the design minimum. |
 | Browser build | Included. No npm, Node.js or frontend build is needed for installation. |
 
-**Optional:** Scribunto for Lua queries; SchemaBaseBridge for the source/Data-view integration; Semantic MediaWiki for automatic annotations; a configured Wikidata/local Wikibase source; CirrusSearch for its advanced title-suggestion behavior; Fuseki or another SPARQL service for the Graph Explorer. Local schema data entry does not require SMW, Wikibase, Fuseki or Neo4j.
+**Optional:** Scribunto for Lua queries; WikiBaseBridge for the source/Data-view integration; a configured Wikidata/local Wikibase source; CirrusSearch for its advanced title-suggestion behavior; Fuseki or another SPARQL service for the Graph Explorer. Local schema data entry does not require SMW, Wikibase, Fuseki or Neo4j.
 
 Use the MediaWiki installation account, with write access to its Composer files and extensions directory. Do not place backup files containing local Composer configuration under the web root.
 

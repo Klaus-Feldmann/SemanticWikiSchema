@@ -42,7 +42,7 @@ export interface PropertyDefinition {
 	readonly required: boolean;
 	readonly default?: Value;
 	readonly externalProperty?: ExternalProperty;
-    readonly fieldNotes?: { type: 'text' | 'wikitext'; annotate?: boolean };
+    readonly fieldNotes?: { type: 'text' | 'wikitext' };
 	readonly wikiLink?: { values?: boolean; namespace?: string; label?: boolean; labelTarget?: string; externalTarget?: 'source' | 'local'; dateBceDe?: string; dateBceEn?: string; optionTargets?: Record<string, string> };
 
 	/**
