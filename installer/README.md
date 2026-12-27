@@ -1,4 +1,4 @@
-> Historical installer for SWS 0.7.0.4. For SWS 1.0.4 use the [current Composer guide](../docs/operations/upgrade-1.0.4.md).
+> Historical installer for SWS 0.7.0.4. For SWS 1.0.5 use the [current Composer guide](../docs/operations/upgrade-1.0.5.md).
 
 # Semantic WikiSchema 0.7.0.4 — first installation
 

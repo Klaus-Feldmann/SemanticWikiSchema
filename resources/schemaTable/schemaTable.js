@@ -3,7 +3,8 @@
 
 	const messages = {
 		id: 'sws-table-id',
-		label: 'sws-table-label',
+		label: 'sws-subjects-column-subject',
+		page: 'sws-subjects-column-page',
 		description: 'sws-table-description',
 		language: 'sws-table-language'
 	};
@@ -223,7 +224,8 @@
 		}
 		const wanted = Object.keys( messages ).filter( ( key ) => metadata.includes( key ) );
 		for ( const key of wanted ) {
-			const heading = mw.msg( messages[ key ] );
+			const heading = mw.msg( schema === 'Einordnungen' && key === 'label' ?
+				'sws-subjects-column-page' : messages[ key ] );
 			const column = element( 'th', heading );
 			column.scope = 'col';
 			sortButton( column, 'meta', key, heading, order, onSort );
@@ -250,7 +252,22 @@
 			const row = body.insertRow();
 			for ( const key of wanted ) {
 				const cell = row.insertCell();
-				if ( key === 'id' ) {
+				if ( key === 'page' ) {
+					appendValue( cell, { page: entry.page }, false );
+				} else if ( schema !== 'Einordnungen' && ( key === 'id' || key === 'label' ) ) {
+					// Same destination as an entity row in the schema view (ADR 33).
+					const value = key === 'id' ? { text: entry.id } : entry.label;
+					const link = element( 'a', value?.text || entry.id );
+					link.href = data.subjectFirst ? mw.util.getUrl( 'Special:Entity/' + entry.id ) :
+						mw.util.getUrl( entry.page, { action: 'entities' } ) + '#' + entry.id;
+					if ( value?.language ) {
+						link.lang = value.language;
+						if ( metadata.includes( 'value-languages' ) ) {
+							link.append( ' (' + value.language + ')' );
+						}
+					}
+					cell.append( link );
+				} else if ( key === 'id' ) {
 					const link = element( 'a', entry.id );
 					link.href = mw.util.getUrl( entry.page );
 					cell.append( link );

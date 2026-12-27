@@ -6,7 +6,7 @@ Im MediaWiki-Hauptordner ausführen und den Pfad zum entpackten Paket einsetzen.
 
 ```sh
 python3 /Pfad/zum/Paket/composer-upgrade.py --first-install \
-  --input composer.local.json --output composer.local.sws-1.0.4.json
+  --input composer.local.json --output composer.local.sws-1.0.5.json
 ```
 
 Die erzeugte Datei prüfen und als `composer.local.json` übernehmen. In der Composer-Hauptkonfiguration die MediaWiki-Plugins `wikimedia/composer-merge-plugin` und `composer/installers` zulassen.

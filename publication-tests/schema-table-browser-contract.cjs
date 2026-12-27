@@ -173,6 +173,41 @@ async function run() {
 	await settled();
 	assert.equal( requests[ 14 ].searchParams.get( 'limit' ), '50' );
 	assert.equal( requests[ 14 ].searchParams.get( 'columnfilters' ), null );
+	// Test both wiki modes and the shared classification table renderer.
+	async function linkedTable( schema, meta, response ) {
+		document.body.replaceChildren();
+		const mount = document.createElement( 'div' );
+		mount.className = 'ext-sws-schema-table';
+		Object.assign( mount.dataset, { schema, meta, restPath: '/rest.php', options: JSON.stringify( [ 'meta=' + meta ] ) } );
+		document.body.append( mount );
+		requested.push( response );
+		window.eval( fs.readFileSync( path.join( __dirname, '../resources/schemaTable/schemaTable.js' ), 'utf8' ) );
+		await settled();
+		return mount;
+	}
+	const entityData = { columns: [], rows: [ { id: 'E4314', page: 'Vorlage:00a0cb',
+		label: { text: '00a0cb Farbcode', language: 'de' }, cells: [] } ], nextCursor: null };
+	for ( const subjectFirst of [ false, true ] ) {
+		const mount = await linkedTable( 'S11', 'label,page', { ...entityData, subjectFirst } );
+		const links = mount.querySelectorAll( 'tbody a' );
+		assert.equal( links.length, 2 );
+		assert.equal( links[ 0 ].textContent, '00a0cb Farbcode' );
+		assert.equal( links[ 0 ].lang, 'de' );
+		assert.equal( links[ 0 ].getAttribute( 'href' ), subjectFirst ? '/wiki/Special:Entity/E4314' :
+			'/wiki/Vorlage:00a0cb?action=entities#E4314' );
+		assert.equal( links[ 1 ].textContent, 'Vorlage:00a0cb' );
+		assert.equal( links[ 1 ].getAttribute( 'href' ), '/wiki/Vorlage:00a0cb' );
+		assert.match( mount.querySelector( 'th' ).textContent, /sws-subjects-column-subject/ );
+		assert.match( mount.querySelectorAll( 'th' )[ 1 ].textContent, /sws-subjects-column-page/ );
+		assert.deepEqual( JSON.parse( mount.querySelectorAll( '[data-column-filter]' )[ 1 ].dataset.columnFilter ), [ 'meta', 'page' ] );
+	}
+	const legacy = await linkedTable( 'S11', 'label', entityData );
+	assert.equal( legacy.querySelectorAll( 'tbody a' ).length, 1 );
+	assert.equal( legacy.querySelector( 'tbody a' ).getAttribute( 'href' ), '/wiki/Vorlage:00a0cb?action=entities#E4314' );
+	const classifications = await linkedTable( 'Einordnungen', 'label', { columns: [], rows: [ {
+		id: 123, page: 'Beispiel', label: { text: 'Beispiel', page: 'Beispiel' }, cells: [] } ], nextCursor: null } );
+	assert.equal( classifications.querySelector( 'tbody a' ).getAttribute( 'href' ), '/wiki/Beispiel' );
+	assert.match( classifications.querySelector( 'th' ).textContent, /sws-subjects-column-page/ );
 	dom.window.close();
 	console.log( 'SWS field page and browser table contract OK' );
 }

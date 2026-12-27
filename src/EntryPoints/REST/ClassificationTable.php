@@ -31,7 +31,7 @@ final class ClassificationTable {
 		if ( $selected === [] && $options->filter ) {
 			$selected[] = $options->filter[0];
 		}
-		$meta = array_intersect( $options->meta, [ 'label', 'id' ] );
+		$meta = array_intersect( $options->meta, [ 'label', 'id', 'page' ] );
 		$displayColumns = $selected;
 		$allColumns = $selected === [];
 		$services = MediaWikiServices::getInstance();

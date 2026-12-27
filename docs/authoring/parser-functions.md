@@ -117,11 +117,11 @@ The classification is available after MediaWiki has updated the page's secondary
 ## `{{#sws-table}}`
 
 ```wikitext
-{{#sws-table:S11|columns=FK1,FK2,FQ1|meta=id,label|sort=name}}
+{{#sws-table:S11|columns=FK1,FK2,FQ1|meta=label,page|sort=name}}
 {{#sws-table:Einordnungen|columns=Bearbeitungsstand,Zweck|filter=Bearbeitungsstand=Entwurf|sort=name}}
 ```
 
-A schema table lists its entities. The `Einordnungen` table lists pages and their classifications.
+A schema table lists its entities. `meta=label,page` shows the linked entity name and the separately linked full host page title. `page` supports global search, column filtering and sorting before pagination. Existing tables with `meta=label` keep their column selection. The `Einordnungen` table lists pages and their classifications; its name links remain direct page links.
 For this table, `columns` names classifications, and `filter` accepts an exact name and value.
 An unfiltered classification table with no column list shows the names found on its result pages.
 Table searches and column filters narrow the rows before pagination. Use an exact filter to

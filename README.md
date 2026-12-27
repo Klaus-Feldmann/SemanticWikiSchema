@@ -1,10 +1,10 @@
-# Semantic WikiSchema (SWS) 1.0.4
+# Semantic WikiSchema (SWS) 1.0.5
 
 With Class 0.3.0-alpha.2 or newer, schema-generated assignments are recognized in either extension load order. Neither extension requires the other.
 
 SWS is a standalone system for structured data entry, querying and presentation in MediaWiki. Its optional integrations with Class and User AI (UAI) extend its capabilities without introducing mutual dependencies. **SWS is an independent fork of [NeoWiki](https://neowiki.ai), not maintained or supported by Professional Wiki.**
 
-[Installation](publication/INSTALLATION.md) · [Composer upgrade](docs/operations/upgrade-1.0.4.md) · [Release notes](RELEASE-NOTES.md)
+[Installation](publication/INSTALLATION.md) · [Composer upgrade](docs/operations/upgrade-1.0.5.md) · [Release notes](RELEASE-NOTES.md)
 
 ## What this version provides
 
@@ -22,7 +22,7 @@ A source binding makes data available only when the associated entity, property 
 
 ## Installation and upgrade
 
-Use the [first-installation guide](docs/operations/install/README.md) for a new SWS installation or the [upgrade guide](docs/operations/upgrade-1.0.4.md) for an existing one. Built browser assets are included. Stop persistent PHP/job processes before replacing the extension and restart them afterward.
+Use the [first-installation guide](docs/operations/install/README.md) for a new SWS installation or the [upgrade guide](docs/operations/upgrade-1.0.5.md) for an existing one. Built browser assets are included. Stop persistent PHP/job processes before replacing the extension and restart them afterward.
 
 ## Documentation and support
 

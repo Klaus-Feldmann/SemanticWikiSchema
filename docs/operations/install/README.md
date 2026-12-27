@@ -1,4 +1,4 @@
-# Install SWS 1.0.4
+# Install SWS 1.0.5
 
 
 For the operator adding SWS to a configured MediaWiki for the first time. [Deutsch](de/README.md).
@@ -10,4 +10,4 @@ For the operator adding SWS to a configured MediaWiki for the first time. [Deuts
 5. Optional: [Graph Explorer / Fuseki](graph-explorer.md)
 6. Optional: [Wikidata, local Wikibase and User AI](integrations.md)
 
-Already using SWS? Follow the [Composer upgrade guide](../upgrade-1.0.4.md). For NeoWiki migration, contact [info@aufeinwort.info](mailto:info@aufeinwort.info).
+Already using SWS? Follow the [Composer upgrade guide](../upgrade-1.0.5.md). For NeoWiki migration, contact [info@aufeinwort.info](mailto:info@aufeinwort.info).

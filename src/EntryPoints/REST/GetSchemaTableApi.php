@@ -107,6 +107,7 @@ class GetSchemaTableApi extends SimpleHandler {
 		} catch ( TableOrderLimitExceeded ) {
 			return $this->getResponseFactory()->createHttpError( 503, [ 'errorType' => 'table-order-limit' ] );
 		}
+		$result['subjectFirst'] = $sws->isSubjectFirst();
 		$result['nextCursor'] = $options->encodeCursor( $id->text, $result['nextCursor'] );
 		return $this->getResponseFactory()->createJson( $context + $result );
 	}

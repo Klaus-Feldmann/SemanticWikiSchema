@@ -91,7 +91,7 @@ final class SchemaTableOptions {
 			switch ( $key ) {
 				case 'meta':
 					$items = array_map( 'trim', explode( ',', $value ) );
-					if ( array_diff( $items, [ 'id', 'label', 'description', 'language', 'field-ids', 'value-languages' ] ) ) {
+					if ( array_diff( $items, [ 'id', 'label', 'page', 'description', 'language', 'field-ids', 'value-languages' ] ) ) {
 						throw new InvalidArgumentException( 'Invalid table metadata' );
 					}
 					$options->meta = array_values( array_unique( array_merge( $options->meta, $items ) ) );

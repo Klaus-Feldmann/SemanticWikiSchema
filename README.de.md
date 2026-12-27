@@ -1,4 +1,4 @@
-# Semantic WikiSchema (SWS) 1.0.4
+# Semantic WikiSchema (SWS) 1.0.5
 
 Mit Class 0.3.0-alpha.2 oder neuer werden Einordnungen aus schemaerzeugtem Wikitext unabhängig von der Ladereihenfolge erkannt. Beide Extensions bleiben eigenständig.
 
@@ -41,6 +41,6 @@ Geprüfte Umgebung: MediaWiki 1.47.0 mit Parsoid. Zusätzliche Dienste und Erwei
 
 Softwaredesign: Klaus Feldmann / AufEinWort. Programmierung: ChatGPT/Sophos. [Mitwirkende](composer.json) · [Lizenz: GPL-2.0-or-later](COPYING).
 
-[Composer-Upgrade 1.0.4](docs/operations/upgrade-1.0.4.de.md) · [Vorherige öffentliche Version 1.0.0](https://github.com/Klaus-Feldmann/SemanticWikiSchema/releases/tag/v1.0.0) · [Versionshinweise](RELEASE-NOTES.de.md)
+[Composer-Upgrade 1.0.5](docs/operations/upgrade-1.0.5.de.md) · [Vorherige öffentliche Version 1.0.0](https://github.com/Klaus-Feldmann/SemanticWikiSchema/releases/tag/v1.0.0) · [Versionshinweise](RELEASE-NOTES.de.md)
 
 Optional [WikiBaseBridge](https://github.com/Klaus-Feldmann/WikiBaseBridge).

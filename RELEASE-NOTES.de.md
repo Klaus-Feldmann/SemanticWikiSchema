@@ -1,3 +1,8 @@
+# 1.0.5
+
+Datentabellen verwenden wie die Schemaansicht die Überschriften Entität und Seite. Entitätsbenennungen und IDs verlinken auf die Entität entsprechend der Betriebsart des Wikis; die optionale Spalte `meta=label,page` verlinkt direkt auf die zugehörige Wikiseite und unterstützt Suche, Filter und Sortierung über die gesamte Ergebnismenge. Bestehende Tabellen mit `meta=label` behalten ihre Spaltenauswahl und erhalten funktionierende Entitätslinks. Einordnungstabellen behalten direkte Seitenlinks. Von 1.0.4 aus sind weder Datenbankupdate noch Migration oder Rebuild erforderlich. [Upgrade](docs/operations/upgrade-1.0.5.de.md). Registriert außerdem die bisher fehlende Systemnachricht für Zielseiten von Auswahlwerten im Schemaeditor.
+
+
 # 1.0.4
 
 `CategoryReconciliation`: SWS bestätigt den Abschluss der nativen Kategoriezuordnung erst nach Abgleich der erwarteten Kategorien mit `categorylinks` auf der primären Datenbank. Bei Abweichung oder fehlendem nativen Update erfolgt höchstens ein zusätzlicher nativer Aktualisierungsversuch. Der Verarbeitungsstatus enthält die Abgleichsdaten. Keine eigene Kategorie-Datenbanktabelle. Nur beim Wechsel von 1.0.3 auf 1.0.4 sind keine Datenmigration und kein globaler Rebuild erforderlich. Das Upgrade von der bisherigen öffentlichen Version 1.0.0 erfordert hingegen Schema-Bereinigung, gegebenenfalls WBB-Migration und einen SWS-Rebuild. Siehe [Upgrade](docs/operations/upgrade-1.0.4.de.md). Der direkte Upgrade-Pfad wurde auf SQLite und MariaDB einschließlich Wiederholung geprüft. User AI 0.6.0 bietet die optionale Upgrade-Diagnose.

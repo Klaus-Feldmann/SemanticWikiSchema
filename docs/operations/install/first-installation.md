@@ -6,7 +6,7 @@ In the MediaWiki root, run the helper with the absolute path to the extracted bu
 
 ```sh
 python3 /path/to/bundle/composer-upgrade.py --first-install \
-  --input composer.local.json --output composer.local.sws-1.0.4.json
+  --input composer.local.json --output composer.local.sws-1.0.5.json
 ```
 
 Review the generated file and use it as `composer.local.json`. Enable the standard MediaWiki Composer plugins `wikimedia/composer-merge-plugin` and `composer/installers` in the root Composer configuration.

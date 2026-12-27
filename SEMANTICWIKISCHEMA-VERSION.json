@@ -1,7 +1,7 @@
 {
   "name": "SemanticWikiSchema",
   "bridgeVersion": "1.0.0-alpha.3 (optional WikiBaseBridge)",
-  "prepared": "2026-12-26",
+  "prepared": "2026-12-27",
   "upstreamBase": {
     "repository": "ProfessionalWiki/NeoWiki",
     "commit": "92cf0e347d40899647cdbb1312c4f0dc09768ae3",
@@ -32,15 +32,15 @@
       "Subjekt"
     ]
   },
-  "extensionVersion": "1.0.4",
-  "developmentBuild": "1.0.4",
+  "extensionVersion": "1.0.5",
+  "developmentBuild": "1.0.5",
   "developmentStage": "release",
-  "baseVersion": "1.0.3",
+  "baseVersion": "1.0.4",
   "releaseStatus": "regular release",
   "publicationAllowed": true,
-  "runtimeLiveInstallVerified": true,
+  "runtimeLiveInstallVerified": false,
   "existingDataMigrationRequired": false,
-  "runtimeVerification": "MediaWiki 1.47 / AufEinWort (MariaDB) live installation and read-only UAI diagnostic verified; isolated direct migration from exact public 1.0.0 on SQLite and MariaDB 13.1.2 including repeated maintenance, persistent synthetic data and native categories; actual MediaWiki Composer first install and package replacement verified. PostgreSQL not tested.",
+  "runtimeVerification": "Targeted PHP schema-table contracts, jsdom browser contract (both wiki modes, page metadata sorting/filtering/search and classification links), frontend messages and isolated Composer replacement of 1.0.4 passed. All three Composer version checks reported 1.0.5; package audit unavailable in offline test. Prior 1.0.4 migration verified separately; 1.0.5 production smoke test pending.",
   "fieldIdentity": {
     "scope": "schema + exact field key, for every valid spelling",
     "automaticNumbering": false,
@@ -61,7 +61,7 @@
     ],
     "automaticFieldNumbering": false
   },
-  "version": "1.0.4",
+  "version": "1.0.5",
   "derivedDataRebuildRequired": false,
   "phpNamespace": "AEWI\\SWS",
   "namespaceRenameRequiresDataMigration": false,

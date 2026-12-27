@@ -1,3 +1,8 @@
+# 1.0.5
+
+Saved schema tables now use the same Entity and Page headings as the schema listing. Entity names and IDs link to the entity in the configured wiki mode; the optional `meta=label,page` column links directly to the host wiki page and supports server-side filtering, global search and sorting. Existing `meta=label` tables retain their column selection and gain working entity links. Classification table page links remain direct. No database update, migration or rebuild is required from 1.0.4. [Upgrade](docs/operations/upgrade-1.0.5.md). Also registers the previously missing message for selection-value target pages in the schema editor.
+
+
 # 1.0.4
 
 `CategoryReconciliation` verifies native category membership against the primary database before completing SWS processing. Missing native updates or membership mismatches trigger at most one extra native update; failure is explicit. Processing status exposes the evidence. No new category table. No migration or global rebuild is required when upgrading from 1.0.3 only. Upgrading from the previous public 1.0.0 requires schema cleanup, WBB migration where applicable and one SWS rebuild. See the [upgrade guide](docs/operations/upgrade-1.0.4.md). The direct path and repeat were verified on SQLite and MariaDB. User AI 0.6.0 provides optional upgrade diagnostics.

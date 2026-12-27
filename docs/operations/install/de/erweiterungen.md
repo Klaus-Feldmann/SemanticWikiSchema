@@ -16,4 +16,4 @@ Der frühere eigenständige MediaWiki-MCP-Adapter gehört zu älteren SWS-Versio
 
 [Englische Detailanleitung](../integrations.md) · [Installationsübersicht](README.md)
 
-UAI 0.6.0 unterstützt vorhandene Installationen mit dem lesenden Bearbeiter-Werkzeug `sws-get-upgrade-status`. Vor Veränderungen an persistenten Daten die [versionsbezogene Upgrade-Anleitung](../../upgrade-1.0.4.de.md) beachten.
+UAI 0.6.0 unterstützt vorhandene Installationen mit dem lesenden Bearbeiter-Werkzeug `sws-get-upgrade-status`. Vor Veränderungen an persistenten Daten die [versionsbezogene Upgrade-Anleitung](../../upgrade-1.0.5.de.md) beachten.

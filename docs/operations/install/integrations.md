@@ -14,4 +14,4 @@ SWS 1.0.2 no longer writes SMW annotations. Its own `[[name::value]]` classifica
 
 The former standalone MediaWiki MCP adapter belongs to earlier SWS releases. UAI supplies its own MCP connector. SWS can also be used independently in the MediaWiki interface.
 
-For existing installations UAI 0.6.0 includes the read-only editor tool `sws-get-upgrade-status`. See the [version-specific upgrade instructions](../upgrade-1.0.4.md) before making any changes to persistent data.
+For existing installations UAI 0.6.0 includes the read-only editor tool `sws-get-upgrade-status`. See the [version-specific upgrade instructions](../upgrade-1.0.5.md) before making any changes to persistent data.

@@ -70,14 +70,14 @@ final readonly class GetSchemaTable {
 		}
 		if (
 			( $options->orderKind === 'field' && !in_array( $options->orderColumn, $keys, true ) ) ||
-			( $options->orderKind === 'meta' && !in_array( $options->orderColumn, [ 'id', 'label', 'description', 'language' ], true ) )
+			( $options->orderKind === 'meta' && !in_array( $options->orderColumn, [ 'id', 'label', 'page', 'description', 'language' ], true ) )
 		) {
 			throw new InvalidArgumentException( 'Unknown or hidden sorting column' );
 		}
 
 		if ( array_diff( array_keys( $options->columnFilters['field'] ?? [] ), $keys ) ||
 			array_diff( array_keys( $options->columnFilters['meta'] ?? [] ),
-				array_intersect( $options->meta, [ 'id', 'label', 'description', 'language' ] ) )
+				array_intersect( $options->meta, [ 'id', 'label', 'page', 'description', 'language' ] ) )
 		) {
 			throw new InvalidArgumentException( 'Unknown or hidden filter column' );
 		}
@@ -239,7 +239,7 @@ final readonly class GetSchemaTable {
 		$globalMatch = $options->search === '';
 		$metaFilters = $options->columnFilters['meta'] ?? [];
 		$fieldFilters = $options->columnFilters['field'] ?? [];
-		foreach ( array_intersect( $options->meta, [ 'id', 'label', 'description', 'language' ] ) as $key ) {
+		foreach ( array_intersect( $options->meta, [ 'id', 'label', 'page', 'description', 'language' ] ) as $key ) {
 			$term = $metaFilters[$key] ?? null;
 			if ( $globalMatch && $term === null ) {
 				continue;
@@ -311,6 +311,7 @@ final readonly class GetSchemaTable {
 		return match ( $key ) {
 			'id' => preg_match( '/^E[0-9]+$/D', $subject->id->text ) === 1 ? (int)substr( $subject->id->text, 1 ) : $subject->id->text,
 			'label' => $identity?->label( $language ) ?? $subject->getLabel()?->text ?? $summary->displayName,
+			'page' => $summary->pageTitle,
 			'description' => $identity?->description( $language ),
 			'language' => $identity?->language,
 		};

@@ -118,3 +118,25 @@ expect( array_column( $read->read( $schema, $query(), 'de', 'de', $options )['co
 	[ 'FQ1', 'FN1', 'FK3' ], 'ordinary filtered table retains filter column' );
 expect( ( new TableOrder( 'de', true ) )->compare( null, 3, 'E1', 'E2' ), 1, 'empty sorts last' );
 echo "SWS beta4 global sort, 1000-row pagination, caption and shortened links OK\n";
+
+// Page metadata is independent of the entity name, searched and sorted before pagination.
+$pageOptions = SchemaTableOptions::parse( [ 'meta=label,page', 'columns=FQ1' ] );
+$pageOptions->pageSize = 1000;
+$pageOptions->setOrder( 'meta', 'page', 'asc' );
+$pageQuery = static fn () => new SubjectSummaryQuery(
+ new SchemaName( 'S11' ), '', $pageOptions->sort, $pageOptions->direction(), null, 1000, true
+);
+$pageRows = $read->read( $schema, $pageQuery(), 'de', 'de', $pageOptions );
+expect( $pageRows['meta'], [ 'label', 'page' ], 'page metadata selectable' );
+expect( $pageRows['rows'][0]['page'], 'Vorlage:V1', 'ascending page sort' );
+$pageOptions->setOrder( 'meta', 'page', 'desc' );
+expect( $read->read( $schema, $pageQuery(), 'de', 'de', $pageOptions )['rows'][0]['page'],
+ 'Vorlage:V999', 'descending lexical page sort across batches' );
+$pageOptions->setColumnFilters( '[ [ "meta", "page", "vorlage:v2205" ] ]' );
+$pageRows = $read->read( $schema, $pageQuery(), 'de', 'de', $pageOptions );
+expect( array_column( $pageRows['rows'], 'id' ), [ 'E2205' ], 'page filter before pagination' );
+$pageOptions->setColumnFilters( '[]' );
+$pageOptions->setSearch( 'VORLAGE:V2205' );
+expect( array_column( $read->read( $schema, $pageQuery(), 'de', 'de', $pageOptions )['rows'], 'id' ),
+ [ 'E2205' ], 'global search includes the visible page column' );
+echo "SWS selectable page metadata, sort and search OK\n";
