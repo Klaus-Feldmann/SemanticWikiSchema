@@ -20,6 +20,10 @@ SWS is a standalone system for structured data entry, querying and presentation 
 
 A source binding makes data available only when the associated entity, property and usable source response exist. SWS does not infer missing research facts.
 
+## Current optional integrations
+
+Selected production checks on AufEinWort (28 December 2026) used SWS 1.0.5, WikiBaseBridge 1.0.0, User AI 0.6.6, Class 0.3.0, RefreshPageLinks 0.5.0 and ParserProbe 0.1.0-beta. These versions are an observed working configuration, not a mandatory lockstep set. See the [updated optional integration examples](docs/operations/install/integrations.md). This documentation branch does not change the tagged 1.0.5 distribution or its checksums.
+
 ## Installation and upgrade
 
 Use the [first-installation guide](docs/operations/install/README.md) for a new SWS installation or the [upgrade guide](docs/operations/upgrade-1.0.5.md) for an existing one. Built browser assets are included. Stop persistent PHP/job processes before replacing the extension and restart them afterward.

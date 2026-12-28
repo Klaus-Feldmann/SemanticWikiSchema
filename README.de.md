@@ -10,6 +10,10 @@ SWS bietet mehrsprachige Benennungen, Quellenbindungen zu Wikidata und lokaler W
 
 Für die optionale KI-Anbindung steht [User AI (UAI)](docs/operations/install/de/erweiterungen.md#user-ai-uai) zur Verfügung. Entitäten lassen sich mit einem berechtigten MediaWiki-Konto direkt im Wiki bearbeiten.
 
+## Aktuelle optionale Erweiterungen
+
+Am 28. Dezember 2026 auf AufEinWort erprobter Stand: SWS 1.0.5, WikiBaseBridge 1.0.0, User AI 0.6.6, Class 0.3.0, RefreshPageLinks 0.5.0 und ParserProbe 0.1.0-beta. Dies ist ein beobachteter Funktionsstand, keine verpflichtende Versionskopplung. Siehe die [ergänzten Anwendungsbeispiele](docs/operations/install/de/erweiterungen.md). Dieser Dokumentationszweig ändert das veröffentlichte Paket 1.0.5 und seine Prüfsummen nicht.
+
 ## Wartung nach Schemaänderungen
 
 Wird ein Feld nachträglich zum Pflichtfeld, prüft SWS die bereits gespeicherten
