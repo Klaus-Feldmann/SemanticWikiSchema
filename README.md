@@ -1,10 +1,10 @@
-# Semantic WikiSchema (SWS) 1.0.5
+# Semantic WikiSchema (SWS) 1.0.6
 
 With Class 0.3.0-alpha.2 or newer, schema-generated assignments are recognized in either extension load order. Neither extension requires the other.
 
 SWS is a standalone system for structured data entry, querying and presentation in MediaWiki. Its optional integrations with Class and User AI (UAI) extend its capabilities without introducing mutual dependencies. **SWS is an independent fork of [NeoWiki](https://neowiki.ai), not maintained or supported by Professional Wiki.**
 
-[Installation](publication/INSTALLATION.md) · [Composer upgrade](docs/operations/upgrade-1.0.5.md) · [Release notes](RELEASE-NOTES.md)
+[Installation](publication/INSTALLATION.md) · [Composer upgrade](docs/operations/upgrade-1.0.6.md) · [Release notes](RELEASE-NOTES.md)
 
 ## What this version provides
 
@@ -20,9 +20,15 @@ SWS is a standalone system for structured data entry, querying and presentation 
 
 A source binding makes data available only when the associated entity, property and usable source response exist. SWS does not infer missing research facts.
 
+With WBB 1.0.2 or newer, title search uses stored Wikidata descriptions as a fallback without requiring a local entity. Existing SWS and native descriptions retain precedence.
+
+## Optional integrations
+
+Selected production checks on 28 December 2026 used SWS 1.0.5, WikiBaseBridge 1.0.0, User AI 0.6.6, Class 0.3.0, RefreshPageLinks 0.5.0 and ParserProbe 0.1.0-beta. These are historical observations, not mandatory version dependencies. See the [integration examples](docs/operations/install/integrations.md). On 30 December, SWS 1.0.6 and WBB 1.0.2 were verified together in production.
+
 ## Installation and upgrade
 
-Use the [first-installation guide](docs/operations/install/README.md) for a new SWS installation or the [upgrade guide](docs/operations/upgrade-1.0.5.md) for an existing one. Built browser assets are included. Stop persistent PHP/job processes before replacing the extension and restart them afterward.
+Use the [first-installation guide](docs/operations/install/README.md) for a new SWS installation or the [upgrade guide](docs/operations/upgrade-1.0.6.md) for an existing one. Built browser assets are included. Stop persistent PHP/job processes before replacing the extension and restart them afterward.
 
 ## Documentation and support
 

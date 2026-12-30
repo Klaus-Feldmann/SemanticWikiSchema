@@ -102,3 +102,34 @@ describe( 'Ranked SWS description subtitles', () => {
   expect( ( await api.search( 'P', 10, 14 ) )[ 0 ].description ).toBe( 'Vorhandener Untertitel' );
  } );
 } );
+
+describe( 'Optional WBB search description fallback', () => {
+ it( 'keeps SWS and native descriptions before WBB and accepts WBB for ordinary pages', async () => {
+  const get = vi.fn().mockResolvedValue( { query: { pages: [
+   { pageid: 1, ns: 0, index: 1, title: 'SWS', pageprops: { 'sws-description': 'Eigene SWS-Kurzbeschreibung', displaytitle: '<b>Anzeigename</b>' }, description: 'ShortDescription', wbbdescription: 'Wikidata' },
+   { pageid: 2, ns: 0, index: 2, title: 'Short', description: 'Eigene Seitenkurzbeschreibung', wbbdescription: 'Wikidata' },
+   { pageid: 3, ns: 0, index: 3, title: 'Harmonik', wbbdescription: 'Begriff der Musiktheorie' },
+   { pageid: 4, ns: 0, index: 4, title: 'Hierarchie', wbbdescription: 'System von Elementen' },
+   { pageid: 5, ns: 0, index: 5, title: 'No source' }
+  ] } } );
+  vi.stubGlobal( 'mw', { Api: class { get = get; }, config: { get: ( key: string ) => key === 'wgWBBSearchDescriptions' } } );
+  const result = await api.search( 'x', 10, 0 );
+  expect( get.mock.calls[ 0 ][ 0 ].prop ).toBe( 'info|pageprops|pageimages|description|wbbdescription' );
+  expect( result.map( ( p: { description?: string } ) => p.description ) ).toEqual( [ 'Eigene SWS-Kurzbeschreibung', 'Eigene Seitenkurzbeschreibung', 'Begriff der Musiktheorie', 'System von Elementen', undefined ] );
+  expect( result[ 0 ].displayTitle ).toBe( 'Anzeigename' );
+  expect( get ).toHaveBeenCalledTimes( 1 );
+ } );
+ it( 'preserves native query compatibility if WBB is absent or older', async () => {
+  const get = vi.fn().mockResolvedValue( { query: { pages: [ { pageid: 1, ns: 0, title: 'Existing', description: 'Native' } ] } } );
+  vi.stubGlobal( 'mw', { Api: class { get = get; }, config: { get: () => undefined } } );
+  expect( ( await api.search( 'x', 10, 0 ) )[ 0 ].description ).toBe( 'Native' );
+  expect( get.mock.calls[ 0 ][ 0 ].prop ).toBe( 'info|pageprops|pageimages|description' );
+ } );
+ it( 'requests WBB on both the primary and supplemental search', async () => {
+  const get = vi.fn().mockResolvedValueOnce( { query: { pages: [] } } ).mockResolvedValueOnce( { query: { pages: [ { pageid: 1, ns: 0, title: 'Supplement', wbbdescription: 'Fallback' } ] } } );
+  vi.stubGlobal( 'mw', { Api: class { get = get; }, config: { get: ( key: string ) => key === 'wgWBBSearchDescriptions' ? true : undefined } } );
+  expect( ( await api.search( 'abc', 10, 0 ) )[ 0 ].description ).toBe( 'Fallback' );
+  expect( get.mock.calls[ 0 ][ 0 ].prop ).toContain( '|wbbdescription' );
+  expect( get.mock.calls[ 1 ][ 0 ].prop ).toContain( '|wbbdescription' );
+ } );
+} );

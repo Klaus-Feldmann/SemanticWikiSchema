@@ -1,3 +1,7 @@
+# 1.0.6
+
+The optional WBB 1.0.2 description is a fallback in the SWS title search, after the existing SWS and native descriptions. No entity is required. WBB availability is detected through its ResourceLoader feature flag; existing search behaviour remains when WBB is absent or older. No data migration, configuration, reindex or rebuild is required from 1.0.5.
+
 # 1.0.5
 
 Saved schema tables now use the same Entity and Page headings as the schema listing. Entity names and IDs link to the entity in the configured wiki mode; the optional `meta=label,page` column links directly to the host wiki page and supports server-side filtering, global search and sorting. Existing `meta=label` tables retain their column selection and gain working entity links. Classification table page links remain direct. No database update, migration or rebuild is required from 1.0.4. [Upgrade](docs/operations/upgrade-1.0.5.md). Also registers the previously missing message for selection-value target pages in the schema editor.

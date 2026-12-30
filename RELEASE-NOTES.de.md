@@ -1,3 +1,7 @@
+# 1.0.6
+
+Die optionale Kurzbeschreibung aus WBB 1.0.2 ist Rückfallwert der SWS-Titelsuche, nach der bestehenden SWS- und nativen Kurzbeschreibung. Keine Entität erforderlich. WBB wird über dessen ResourceLoader-Merkmal erkannt; ohne WBB oder mit älterem WBB bleibt die bisherige Suche erhalten. Kein Datenbankupdate, keine Konfigurationsänderung, kein Rebuild und keine Neuindizierung von 1.0.5 aus erforderlich.
+
 # 1.0.5
 
 Datentabellen verwenden wie die Schemaansicht die Überschriften Entität und Seite. Entitätsbenennungen und IDs verlinken auf die Entität entsprechend der Betriebsart des Wikis; die optionale Spalte `meta=label,page` verlinkt direkt auf die zugehörige Wikiseite und unterstützt Suche, Filter und Sortierung über die gesamte Ergebnismenge. Bestehende Tabellen mit `meta=label` behalten ihre Spaltenauswahl und erhalten funktionierende Entitätslinks. Einordnungstabellen behalten direkte Seitenlinks. Von 1.0.4 aus sind weder Datenbankupdate noch Migration oder Rebuild erforderlich. [Upgrade](docs/operations/upgrade-1.0.5.de.md). Registriert außerdem die bisher fehlende Systemnachricht für Zielseiten von Auswahlwerten im Schemaeditor.

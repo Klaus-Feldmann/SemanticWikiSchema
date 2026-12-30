@@ -1,4 +1,4 @@
-# Semantic WikiSchema (SWS) 1.0.5
+# Semantic WikiSchema (SWS) 1.0.6
 
 Mit Class 0.3.0-alpha.2 oder neuer werden Einordnungen aus schemaerzeugtem Wikitext unabhängig von der Ladereihenfolge erkannt. Beide Extensions bleiben eigenständig.
 
@@ -9,6 +9,12 @@ SWS bietet mehrsprachige Benennungen, Quellenbindungen zu Wikidata und lokaler W
 **[Funktionen, Einstellungen und Voraussetzungen](docs/README.md)** · **[Installation](docs/operations/install/de/README.md)** · **[English](README.md)**
 
 Für die optionale KI-Anbindung steht [User AI (UAI)](docs/operations/install/de/erweiterungen.md#user-ai-uai) zur Verfügung. Entitäten lassen sich mit einem berechtigten MediaWiki-Konto direkt im Wiki bearbeiten.
+
+Mit WBB 1.0.2 verwendet die Titelsuche auch ohne eigene Entität gespeicherte Wikidata-Kurzbeschreibungen als Rückfallwert. SWS- und native Kurzbeschreibungen behalten Vorrang.
+
+## Optionale Erweiterungen
+
+Am 28. Dezember 2026 auf AufEinWort erprobter Stand: SWS 1.0.5, WikiBaseBridge 1.0.0, User AI 0.6.6, Class 0.3.0, RefreshPageLinks 0.5.0 und ParserProbe 0.1.0-beta. Dies ist ein historischer Funktionsstand, keine verpflichtende Versionskopplung. Siehe die [Anwendungsbeispiele](docs/operations/install/de/erweiterungen.md). Am 30. Dezember wurden SWS 1.0.6 und WBB 1.0.2 gemeinsam produktiv erprobt.
 
 ## Wartung nach Schemaänderungen
 
@@ -41,6 +47,6 @@ Geprüfte Umgebung: MediaWiki 1.47.0 mit Parsoid. Zusätzliche Dienste und Erwei
 
 Softwaredesign: Klaus Feldmann / AufEinWort. Programmierung: ChatGPT/Sophos. [Mitwirkende](composer.json) · [Lizenz: GPL-2.0-or-later](COPYING).
 
-[Composer-Upgrade 1.0.5](docs/operations/upgrade-1.0.5.de.md) · [Vorherige öffentliche Version 1.0.0](https://github.com/Klaus-Feldmann/SemanticWikiSchema/releases/tag/v1.0.0) · [Versionshinweise](RELEASE-NOTES.de.md)
+[Composer-Upgrade 1.0.6](docs/operations/upgrade-1.0.6.de.md) · [Vorherige öffentliche Version 1.0.0](https://github.com/Klaus-Feldmann/SemanticWikiSchema/releases/tag/v1.0.0) · [Versionshinweise](RELEASE-NOTES.de.md)
 
 Optional [WikiBaseBridge](https://github.com/Klaus-Feldmann/WikiBaseBridge).

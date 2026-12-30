@@ -1,7 +1,7 @@
 {
   "name": "SemanticWikiSchema",
-  "bridgeVersion": "1.0.0-alpha.3 (optional WikiBaseBridge)",
-  "prepared": "2026-12-27",
+  "bridgeVersion": "1.0.2 (optional WikiBaseBridge search description fallback)",
+  "prepared": "2026-12-30",
   "upstreamBase": {
     "repository": "ProfessionalWiki/NeoWiki",
     "commit": "92cf0e347d40899647cdbb1312c4f0dc09768ae3",
@@ -32,15 +32,15 @@
       "Subjekt"
     ]
   },
-  "extensionVersion": "1.0.5",
-  "developmentBuild": "1.0.5",
+  "extensionVersion": "1.0.6",
+  "developmentBuild": "1.0.6",
   "developmentStage": "release",
-  "baseVersion": "1.0.4",
+  "baseVersion": "1.0.5",
   "releaseStatus": "regular release",
   "publicationAllowed": true,
-  "runtimeLiveInstallVerified": false,
+  "runtimeLiveInstallVerified": true,
   "existingDataMigrationRequired": false,
-  "runtimeVerification": "Targeted PHP schema-table contracts, jsdom browser contract (both wiki modes, page metadata sorting/filtering/search and classification links), frontend messages and isolated Composer replacement of 1.0.4 passed. All three Composer version checks reported 1.0.5; package audit unavailable in offline test. Prior 1.0.4 migration verified separately; 1.0.5 production smoke test pending.",
+  "runtimeVerification": "15 prefix-search frontend tests passed, including precedence and absent WBB compatibility. WBB 1.0.2 native offline tests and isolated Composer upgrade passed. On 2026-12-30 the AufEinWort administrator confirmed the production search fallback and immediate SWS entity description precedence without maintenance refresh or reindex.",
   "fieldIdentity": {
     "scope": "schema + exact field key, for every valid spelling",
     "automaticNumbering": false,
@@ -61,12 +61,12 @@
     ],
     "automaticFieldNumbering": false
   },
-  "version": "1.0.5",
+  "version": "1.0.6",
   "derivedDataRebuildRequired": false,
   "phpNamespace": "AEWI\\SWS",
   "namespaceRenameRequiresDataMigration": false,
   "priorAlphaLiveAcceptanceReported": true,
-  "searchIndexRefreshForExistingDescriptions": "Existing pages may need targeted reindexing for localized labels and descriptions.",
+  "searchIndexRefreshForExistingDescriptions": "No reindex required for already stored WBB data; fallback is read at query time.",
   "upgradeFromPublic1.0.0": {
     "schemaCleanup": true,
     "bridgeMigration": "when using Wikidata",
